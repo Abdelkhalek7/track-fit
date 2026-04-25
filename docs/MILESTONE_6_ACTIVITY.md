@@ -1,6 +1,6 @@
 # Milestone 6 — Activity Screen
 
-> **Duration:** Week 6–7  
+> **Duration:** Week 6–7
 > **Goal:** Build the Activity tab displaying weekly and monthly lifting volume charts, exercise-specific progression tracking, personal records, and workout history — giving the user a full picture of their long-term progress.
 
 ---
@@ -367,4 +367,4 @@ After Milestone 6, the app should have:
 
 ---
 
-*← [Milestone 5](./MILESTONE_5_AI_ASSISTANT.md) | [Back to README →](./README.md)*
+*← [Milestone 5](./MILESTONE_5_AI_ASSISTANT.md) | [Milestone 7 →](./MILESTONE_7_PLANNER.md)*

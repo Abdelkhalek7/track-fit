@@ -106,6 +106,7 @@ FitSense/
 | [M4 — Community](./MILESTONE_4_COMMUNITY.md) | Social feed, posts, likes, comments | Week 4–5 |
 | [M5 — AI Assistant](./MILESTONE_5_AI_ASSISTANT.md) | AI chat, progress insights | Week 5–6 |
 | [M6 — Activity](./MILESTONE_6_ACTIVITY.md) | Charts, history, lifting volume | Week 6–7 |
+| [M7 — Planner](./MILESTONE_7_PLANNER.md) | Calendar, templates, overload engine | Week 7–9 |
 
 ---
 
@@ -189,6 +190,7 @@ Each milestone has a dedicated doc file in `/docs`:
 - [`MILESTONE_4_COMMUNITY.md`](./MILESTONE_4_COMMUNITY.md)
 - [`MILESTONE_5_AI_ASSISTANT.md`](./MILESTONE_5_AI_ASSISTANT.md)
 - [`MILESTONE_6_ACTIVITY.md`](./MILESTONE_6_ACTIVITY.md)
+- [`MILESTONE_7_PLANNER.md`](./MILESTONE_7_PLANNER.md)
 
 ---
 
