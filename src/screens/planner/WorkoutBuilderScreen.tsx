@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   View,
   StyleSheet,
@@ -15,7 +15,7 @@ import { Colors } from "../../constants/colors";
 import { AppText } from "../../components/common/AppText";
 import { MainStackParamList } from "../../types/navigation.types";
 import { saveCustomWorkout } from "../../store/slices/plannerSlice";
-import { PlannedExercise, PlannedSet } from "../../types/planner.types";
+import { PlannedExercise } from "../../types/planner.types";
 
 type NavigationProp = NativeStackNavigationProp<MainStackParamList>;
 type BuilderRouteProp = RouteProp<MainStackParamList, "WorkoutBuilder">;

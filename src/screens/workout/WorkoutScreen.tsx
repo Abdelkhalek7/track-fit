@@ -61,7 +61,7 @@ export const WorkoutScreen = () => {
         muscleGroups: ['Biceps'],
       });
     }
-  }, []);
+  }, [workoutState.currentExercise, workoutState.selectExercise]);
 
   if (isCheckingOnboarding) {
     return (
