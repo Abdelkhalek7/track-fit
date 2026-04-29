@@ -1,21 +1,28 @@
-import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, ScrollView, Animated } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppText } from '../../../../components/common/AppText';
-import { Colors } from '../../../../constants/colors';
-import { useSplitOnboardingStore } from '../store/splitOnboardingStore';
-import { useDraftPersistence } from '../hooks/useDraftPersistence';
-import { OnboardingProgressBar } from '../components/OnboardingProgressBar';
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Animated,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { AppText } from "../../../../components/common/AppText";
+import { Colors } from "../../../../constants/colors";
+import { useSplitOnboardingStore } from "../store/splitOnboardingStore";
+import { useDraftPersistence } from "../hooks/useDraftPersistence";
+import { OnboardingProgressBar } from "../components/OnboardingProgressBar";
 
 // Screens
-import { SplitGateScreen } from './SplitGateScreen';
-import { SplitSelectionScreen } from './SplitSelectionScreen';
-import { DayAssignmentScreen } from './DayAssignmentScreen';
-import { ExerciseSelectionScreen } from './ExerciseSelectionScreen';
-import { SplitReviewScreen } from './SplitReviewScreen';
+import { SplitGateScreen } from "./SplitGateScreen";
+import { SplitSelectionScreen } from "./SplitSelectionScreen";
+import { GroupGenerationScreen } from "./GroupGenerationScreen";
+import { ExerciseSelectionScreen } from "./ExerciseSelectionScreen";
+import { SplitReviewScreen } from "./SplitReviewScreen";
 
 export const SplitOnboardingFlow = () => {
-  const { currentStep, setStep, hydrate, draft, skipOnboarding } = useSplitOnboardingStore();
+  const { currentStep, setStep, hydrate, draft, skipOnboarding } =
+    useSplitOnboardingStore();
   const [isReady, setIsReady] = useState(false);
 
   // Initialize draft from AsyncStorage
@@ -37,12 +44,17 @@ export const SplitOnboardingFlow = () => {
   // Handle flow completion (this could also be handled by navigation if we use React Navigation for the flow itself)
   // For now, we are keeping it as a self-contained component overlay.
   if (currentStep === 0) {
-    return <SplitGateScreen onStart={() => setStep(1)} onSkip={() => skipOnboarding()} />;
+    return (
+      <SplitGateScreen
+        onStart={() => setStep(1)}
+        onSkip={() => skipOnboarding()}
+      />
+    );
   }
 
   return (
     <View style={styles.container}>
-      <SafeAreaView edges={['top']} style={styles.headerArea}>
+      <SafeAreaView edges={["top"]} style={styles.headerArea}>
         <OnboardingProgressBar currentStep={currentStep} totalSteps={4} />
       </SafeAreaView>
 
@@ -54,7 +66,7 @@ export const SplitOnboardingFlow = () => {
           />
         )}
         {currentStep === 2 && (
-          <DayAssignmentScreen
+          <GroupGenerationScreen
             onNext={() => setStep(3)}
             onBack={() => setStep(1)}
           />
@@ -68,8 +80,7 @@ export const SplitOnboardingFlow = () => {
         {currentStep === 4 && (
           <SplitReviewScreen
             onBack={() => setStep(3)}
-            onEditDay={(dayId) => {
-              // We could pass activeDayId down, but simple back goes to step 3
+            onEditGroup={(groupId) => {
               setStep(3);
             }}
           />

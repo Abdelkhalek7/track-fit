@@ -27,7 +27,7 @@ export const SplitCard: React.FC<SplitCardProps> = ({ split, isSelected, onSelec
         </View>
         <View style={[styles.pill, isSelected && styles.pillSelected]}>
           <AppText style={[styles.pillText, isSelected && styles.pillTextSelected]}>
-            {split.daysPerWeek} Days
+            {split.daysPerWeek} Workouts
           </AppText>
         </View>
       </View>

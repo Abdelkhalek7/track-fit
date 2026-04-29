@@ -1,135 +1,186 @@
-import { MuscleGroup } from '../types/splitOnboarding.types';
+import { MuscleGroup } from "../types/splitOnboarding.types";
 
 export interface PresetSplit {
   id: string;
   name: string;
   shortDescription: string;
   daysPerWeek: number;
-  icon: string;                         // emoji or icon name
-  workoutDayTemplates: {
+  icon: string; // emoji or icon name
+  workoutGroups: {
     id: string;
     label: string;
     suggestedMuscleGroups: MuscleGroup[];
-  }[];
-  defaultWeekSchedule: {
-    dayOfWeek: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-    workoutDayTemplateId: string | null;
   }[];
 }
 
 export const PRESET_SPLITS: PresetSplit[] = [
   {
-    id: 'ppl',
-    name: 'Push / Pull / Legs',
-    shortDescription: 'A classic 6-day split for hypertrophy and strength.',
+    id: "ppl",
+    name: "Push / Pull / Legs",
+    shortDescription: "A classic 6-day split for hypertrophy and strength.",
     daysPerWeek: 6,
-    icon: '🔁',
-    workoutDayTemplates: [
-      { id: 'push_a', label: 'Push A', suggestedMuscleGroups: ['chest', 'shoulders', 'triceps'] },
-      { id: 'pull_a', label: 'Pull A', suggestedMuscleGroups: ['back', 'biceps'] },
-      { id: 'legs_a', label: 'Legs A', suggestedMuscleGroups: ['legs', 'glutes'] },
-      { id: 'push_b', label: 'Push B', suggestedMuscleGroups: ['chest', 'shoulders', 'triceps'] },
-      { id: 'pull_b', label: 'Pull B', suggestedMuscleGroups: ['back', 'biceps'] },
-      { id: 'legs_b', label: 'Legs B', suggestedMuscleGroups: ['legs', 'glutes'] },
-    ],
-    defaultWeekSchedule: [
-      { dayOfWeek: 1, workoutDayTemplateId: 'push_a' },
-      { dayOfWeek: 2, workoutDayTemplateId: 'pull_a' },
-      { dayOfWeek: 3, workoutDayTemplateId: 'legs_a' },
-      { dayOfWeek: 4, workoutDayTemplateId: 'push_b' },
-      { dayOfWeek: 5, workoutDayTemplateId: 'pull_b' },
-      { dayOfWeek: 6, workoutDayTemplateId: 'legs_b' },
-      { dayOfWeek: 0, workoutDayTemplateId: null },
+    icon: "🔁",
+    workoutGroups: [
+      {
+        id: "push_1",
+        label: "Push 1",
+        suggestedMuscleGroups: ["chest", "shoulders", "triceps"],
+      },
+      {
+        id: "pull_1",
+        label: "Pull 1",
+        suggestedMuscleGroups: ["back", "biceps"],
+      },
+      {
+        id: "legs_1",
+        label: "Legs 1",
+        suggestedMuscleGroups: ["legs", "glutes"],
+      },
+      {
+        id: "push_2",
+        label: "Push 2",
+        suggestedMuscleGroups: ["chest", "shoulders", "triceps"],
+      },
+      {
+        id: "pull_2",
+        label: "Pull 2",
+        suggestedMuscleGroups: ["back", "biceps"],
+      },
+      {
+        id: "legs_2",
+        label: "Legs 2",
+        suggestedMuscleGroups: ["legs", "glutes"],
+      },
     ],
   },
   {
-    id: 'upper_lower',
-    name: 'Upper / Lower',
-    shortDescription: 'A 4-day split alternating upper and lower body.',
+    id: "upper_lower",
+    name: "Upper / Lower",
+    shortDescription: "A 4-day split alternating upper and lower body.",
     daysPerWeek: 4,
-    icon: '⚖️',
-    workoutDayTemplates: [
-      { id: 'upper_a', label: 'Upper A', suggestedMuscleGroups: ['chest', 'back', 'shoulders', 'biceps', 'triceps'] },
-      { id: 'lower_a', label: 'Lower A', suggestedMuscleGroups: ['legs', 'glutes', 'core'] },
-      { id: 'upper_b', label: 'Upper B', suggestedMuscleGroups: ['chest', 'back', 'shoulders', 'biceps', 'triceps'] },
-      { id: 'lower_b', label: 'Lower B', suggestedMuscleGroups: ['legs', 'glutes', 'core'] },
-    ],
-    defaultWeekSchedule: [
-      { dayOfWeek: 1, workoutDayTemplateId: 'upper_a' },
-      { dayOfWeek: 2, workoutDayTemplateId: 'lower_a' },
-      { dayOfWeek: 3, workoutDayTemplateId: null },
-      { dayOfWeek: 4, workoutDayTemplateId: 'upper_b' },
-      { dayOfWeek: 5, workoutDayTemplateId: 'lower_b' },
-      { dayOfWeek: 6, workoutDayTemplateId: null },
-      { dayOfWeek: 0, workoutDayTemplateId: null },
+    icon: "⚖️",
+    workoutGroups: [
+      {
+        id: "upper_1",
+        label: "Upper 1",
+        suggestedMuscleGroups: [
+          "chest",
+          "back",
+          "shoulders",
+          "biceps",
+          "triceps",
+        ],
+      },
+      {
+        id: "lower_1",
+        label: "Lower 1",
+        suggestedMuscleGroups: ["legs", "glutes", "core"],
+      },
+      {
+        id: "upper_2",
+        label: "Upper 2",
+        suggestedMuscleGroups: [
+          "chest",
+          "back",
+          "shoulders",
+          "biceps",
+          "triceps",
+        ],
+      },
+      {
+        id: "lower_2",
+        label: "Lower 2",
+        suggestedMuscleGroups: ["legs", "glutes", "core"],
+      },
     ],
   },
   {
-    id: 'full_body',
-    name: 'Full Body',
-    shortDescription: 'A 3-day split hitting every muscle group each session.',
+    id: "full_body",
+    name: "Full Body",
+    shortDescription: "A 3-day split hitting every muscle group each session.",
     daysPerWeek: 3,
-    icon: '🏋️‍♂️',
-    workoutDayTemplates: [
-      { id: 'full_a', label: 'Full Body A', suggestedMuscleGroups: ['full_body'] },
-      { id: 'full_b', label: 'Full Body B', suggestedMuscleGroups: ['full_body'] },
-      { id: 'full_c', label: 'Full Body C', suggestedMuscleGroups: ['full_body'] },
-    ],
-    defaultWeekSchedule: [
-      { dayOfWeek: 1, workoutDayTemplateId: 'full_a' },
-      { dayOfWeek: 2, workoutDayTemplateId: null },
-      { dayOfWeek: 3, workoutDayTemplateId: 'full_b' },
-      { dayOfWeek: 4, workoutDayTemplateId: null },
-      { dayOfWeek: 5, workoutDayTemplateId: 'full_c' },
-      { dayOfWeek: 6, workoutDayTemplateId: null },
-      { dayOfWeek: 0, workoutDayTemplateId: null },
+    icon: "🏋️‍♂️",
+    workoutGroups: [
+      {
+        id: "full_1",
+        label: "Full Body 1",
+        suggestedMuscleGroups: ["full_body"],
+      },
+      {
+        id: "full_2",
+        label: "Full Body 2",
+        suggestedMuscleGroups: ["full_body"],
+      },
+      {
+        id: "full_3",
+        label: "Full Body 3",
+        suggestedMuscleGroups: ["full_body"],
+      },
     ],
   },
   {
-    id: 'bro_split',
-    name: 'Bro Split',
-    shortDescription: 'A 5-day split targeting one muscle group per day.',
+    id: "bro_split",
+    name: "Bro Split",
+    shortDescription: "A 5-day split targeting one muscle group per day.",
     daysPerWeek: 5,
-    icon: '💪',
-    workoutDayTemplates: [
-      { id: 'chest', label: 'Chest', suggestedMuscleGroups: ['chest'] },
-      { id: 'back', label: 'Back', suggestedMuscleGroups: ['back'] },
-      { id: 'shoulders', label: 'Shoulders', suggestedMuscleGroups: ['shoulders'] },
-      { id: 'legs', label: 'Legs', suggestedMuscleGroups: ['legs', 'glutes'] },
-      { id: 'arms', label: 'Arms', suggestedMuscleGroups: ['biceps', 'triceps'] },
-    ],
-    defaultWeekSchedule: [
-      { dayOfWeek: 1, workoutDayTemplateId: 'chest' },
-      { dayOfWeek: 2, workoutDayTemplateId: 'back' },
-      { dayOfWeek: 3, workoutDayTemplateId: 'shoulders' },
-      { dayOfWeek: 4, workoutDayTemplateId: 'legs' },
-      { dayOfWeek: 5, workoutDayTemplateId: 'arms' },
-      { dayOfWeek: 6, workoutDayTemplateId: null },
-      { dayOfWeek: 0, workoutDayTemplateId: null },
+    icon: "💪",
+    workoutGroups: [
+      { id: "chest_1", label: "Chest", suggestedMuscleGroups: ["chest"] },
+      { id: "back_1", label: "Back", suggestedMuscleGroups: ["back"] },
+      {
+        id: "shoulders_1",
+        label: "Shoulders",
+        suggestedMuscleGroups: ["shoulders"],
+      },
+      {
+        id: "legs_1",
+        label: "Legs",
+        suggestedMuscleGroups: ["legs", "glutes"],
+      },
+      {
+        id: "arms_1",
+        label: "Arms",
+        suggestedMuscleGroups: ["biceps", "triceps"],
+      },
     ],
   },
   {
-    id: 'arnold_split',
-    name: 'Arnold Split',
-    shortDescription: 'A high-volume 6-day split pioneered by Arnold.',
+    id: "arnold_split",
+    name: "Arnold Split",
+    shortDescription: "A high-volume 6-day split pioneered by Arnold.",
     daysPerWeek: 6,
-    icon: '🏆',
-    workoutDayTemplates: [
-      { id: 'chest_back_a', label: 'Chest & Back A', suggestedMuscleGroups: ['chest', 'back'] },
-      { id: 'shoulders_arms_a', label: 'Shoulders & Arms A', suggestedMuscleGroups: ['shoulders', 'biceps', 'triceps'] },
-      { id: 'legs_a', label: 'Legs A', suggestedMuscleGroups: ['legs', 'glutes'] },
-      { id: 'chest_back_b', label: 'Chest & Back B', suggestedMuscleGroups: ['chest', 'back'] },
-      { id: 'shoulders_arms_b', label: 'Shoulders & Arms B', suggestedMuscleGroups: ['shoulders', 'biceps', 'triceps'] },
-      { id: 'legs_b', label: 'Legs B', suggestedMuscleGroups: ['legs', 'glutes'] },
+    icon: "🏆",
+    workoutGroups: [
+      {
+        id: "chest_back_1",
+        label: "Chest & Back 1",
+        suggestedMuscleGroups: ["chest", "back"],
+      },
+      {
+        id: "shoulders_arms_1",
+        label: "Shoulders & Arms 1",
+        suggestedMuscleGroups: ["shoulders", "biceps", "triceps"],
+      },
+      {
+        id: "legs_1",
+        label: "Legs 1",
+        suggestedMuscleGroups: ["legs", "glutes"],
+      },
+      {
+        id: "chest_back_2",
+        label: "Chest & Back 2",
+        suggestedMuscleGroups: ["chest", "back"],
+      },
+      {
+        id: "shoulders_arms_2",
+        label: "Shoulders & Arms 2",
+        suggestedMuscleGroups: ["shoulders", "biceps", "triceps"],
+      },
+      {
+        id: "legs_2",
+        label: "Legs 2",
+        suggestedMuscleGroups: ["legs", "glutes"],
+      },
     ],
-    defaultWeekSchedule: [
-      { dayOfWeek: 1, workoutDayTemplateId: 'chest_back_a' },
-      { dayOfWeek: 2, workoutDayTemplateId: 'shoulders_arms_a' },
-      { dayOfWeek: 3, workoutDayTemplateId: 'legs_a' },
-      { dayOfWeek: 4, workoutDayTemplateId: 'chest_back_b' },
-      { dayOfWeek: 5, workoutDayTemplateId: 'shoulders_arms_b' },
-      { dayOfWeek: 6, workoutDayTemplateId: 'legs_b' },
-      { dayOfWeek: 0, workoutDayTemplateId: null },
-    ],
-  }
+  },
 ];

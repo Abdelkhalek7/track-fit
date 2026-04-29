@@ -8,20 +8,20 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 interface SplitReviewScreenProps {
   onBack: () => void;
-  onEditDay: (dayId: string) => void;
+  onEditGroup: (groupId: string) => void;
 }
 
-export const SplitReviewScreen: React.FC<SplitReviewScreenProps> = ({ onBack, onEditDay }) => {
+export const SplitReviewScreen: React.FC<SplitReviewScreenProps> = ({ onBack, onEditGroup }) => {
   const { draft, completeSplit, isSaving } = useSplitOnboardingStore();
 
   const handleSave = async () => {
     try {
-      const hasEmptyDays = draft.workoutDays.some(d => draft.weekSchedule.some(s => s.workoutDayId === d.id) && d.exercises.length === 0);
+      const hasEmptyGroups = draft.workoutGroups.some(g => g.exercises.length === 0);
       
       await completeSplit();
       
-      if (hasEmptyDays) {
-        Alert.alert('Plan Saved', 'Some days have no exercises. You can add them later.');
+      if (hasEmptyGroups) {
+        Alert.alert('Plan Saved', 'Some groups have no exercises. You can add them later.');
       }
     } catch (e) {
       console.error('Failed to complete split', e);
@@ -33,54 +33,46 @@ export const SplitReviewScreen: React.FC<SplitReviewScreenProps> = ({ onBack, on
     <SafeAreaView style={styles.container} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <AppText variant="heading2" style={styles.title}>Here&apos;s your plan</AppText>
-        <AppText style={styles.subtitle}>Review your week before we finalize it.</AppText>
+        <AppText style={styles.subtitle}>Review your workout groups before we finalize it.</AppText>
 
         <View style={styles.timeline}>
-          {draft.weekSchedule.map((scheduleItem, index) => {
-            const isRest = scheduleItem.workoutDayId === null;
-            const workoutDay = draft.workoutDays.find(d => d.id === scheduleItem.workoutDayId);
-            const dayName = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][index];
+          {draft.workoutGroups.map((group, index) => {
+            const isLast = index === draft.workoutGroups.length - 1;
 
             return (
-              <View key={index} style={styles.timelineRow}>
+              <View key={group.id} style={styles.timelineRow}>
                 <View style={styles.timelineIndicator}>
-                  <View style={[styles.timelineDot, !isRest && styles.timelineDotActive]} />
-                  {index < 6 && <View style={styles.timelineLine} />}
+                  <View style={styles.timelineDotActive} />
+                  {!isLast && <View style={styles.timelineLine} />}
                 </View>
 
                 <View style={styles.dayCard}>
                   <View style={styles.dayHeader}>
-                    <AppText style={styles.dayName}>{dayName}</AppText>
-                    {!isRest && (
-                      <TouchableOpacity 
-                        onPress={() => workoutDay && onEditDay(workoutDay.id)}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Edit ${workoutDay?.label} exercises`}
-                      >
-                        <MaterialCommunityIcons name="pencil-outline" size={20} color={Colors.primary} />
-                      </TouchableOpacity>
-                    )}
+                    <AppText style={styles.dayName}>GROUP {index + 1}</AppText>
+                    <TouchableOpacity 
+                      onPress={() => onEditGroup(group.id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Edit ${group.label} exercises`}
+                    >
+                      <MaterialCommunityIcons name="pencil-outline" size={20} color={Colors.primary} />
+                    </TouchableOpacity>
                   </View>
 
-                  <View style={[styles.dayContent, isRest && styles.dayContentRest]}>
-                    <AppText style={[styles.workoutTitle, isRest && styles.workoutTitleRest]}>
-                      {isRest ? 'Rest Day' : workoutDay?.label}
-                    </AppText>
+                  <View style={styles.dayContent}>
+                    <AppText style={styles.workoutTitle}>{group.label}</AppText>
                     
-                    {!isRest && workoutDay && (
-                      <View style={styles.exerciseList}>
-                        {workoutDay.exercises.length > 0 ? (
-                          workoutDay.exercises.map((ex) => (
-                            <AppText key={ex.id} style={styles.exerciseName}>• {ex.name}</AppText>
-                          ))
-                        ) : (
-                          <View style={styles.warningBox}>
-                             <MaterialCommunityIcons name="alert-circle-outline" size={16} color={Colors.warning} />
-                             <AppText style={styles.warningText}>No exercises added</AppText>
-                          </View>
-                        )}
-                      </View>
-                    )}
+                    <View style={styles.exerciseList}>
+                      {group.exercises.length > 0 ? (
+                        group.exercises.map((ex) => (
+                          <AppText key={ex.id} style={styles.exerciseName}>• {ex.name}</AppText>
+                        ))
+                      ) : (
+                        <View style={styles.warningBox}>
+                           <MaterialCommunityIcons name="alert-circle-outline" size={16} color={Colors.warning} />
+                           <AppText style={styles.warningText}>No exercises added</AppText>
+                        </View>
+                      )}
+                    </View>
                   </View>
                 </View>
               </View>
@@ -143,19 +135,15 @@ const styles = StyleSheet.create({
     width: 30,
     alignItems: 'center',
   },
-  timelineDot: {
+  timelineDotActive: {
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: Colors.surfaceAlt,
-    borderWidth: 2,
-    borderColor: Colors.border,
-    marginTop: 6,
-    zIndex: 1,
-  },
-  timelineDotActive: {
     backgroundColor: Colors.primary,
     borderColor: Colors.primary,
+    borderWidth: 2,
+    marginTop: 6,
+    zIndex: 1,
   },
   timelineLine: {
     width: 2,
@@ -188,19 +176,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  dayContentRest: {
-    backgroundColor: Colors.surfaceAlt,
-    borderStyle: 'dashed',
-  },
   workoutTitle: {
     fontSize: 16,
     fontWeight: '700',
     color: Colors.primary,
     marginBottom: 8,
-  },
-  workoutTitleRest: {
-    color: Colors.textMuted,
-    marginBottom: 0,
   },
   exerciseList: {
     gap: 4,

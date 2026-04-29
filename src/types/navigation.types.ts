@@ -7,9 +7,13 @@ export type MainStackParamList = {
   CreatePost: undefined;
   UserProfile: { userId: string };
   ExerciseProgress: { exerciseId: string };
+  // Workout
+  WorkoutStack: undefined;
   // Planner Extensions
   MonthlyCalendar: undefined;
-  ExerciseLibrary: { onSelectExercises?: (exercises: string[]) => void } | undefined;
+  ExerciseLibrary:
+    | { onSelectExercises?: (exercises: string[]) => void }
+    | undefined;
   WorkoutBuilder: { date?: string; templateId?: string } | undefined;
 };
 

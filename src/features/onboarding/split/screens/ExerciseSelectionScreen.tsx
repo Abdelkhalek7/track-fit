@@ -18,19 +18,19 @@ interface ExerciseSelectionScreenProps {
 export const ExerciseSelectionScreen: React.FC<ExerciseSelectionScreenProps> = ({ onNext, onBack }) => {
   const { draft, toggleExercise } = useSplitOnboardingStore();
   const { searchQuery, setSearchQuery, filteredExercises } = useExerciseSearch();
-  const [activeDayId, setActiveDayId] = useState<string>(draft.workoutDays[0]?.id || '');
+  const [activeGroupId, setActiveGroupId] = useState<string>(draft.workoutGroups[0]?.id || '');
 
-  const activeDay = draft.workoutDays.find(d => d.id === activeDayId);
+  const activeGroup = draft.workoutGroups.find(d => d.id === activeGroupId);
 
   const renderExerciseItem = ({ item }: { item: Exercise }) => {
-    const isSelected = activeDay?.exercises.some(e => e.id === item.id);
+    const isSelected = activeGroup?.exercises.some(e => e.id === item.id);
 
     return (
       <TouchableOpacity 
         style={[styles.exerciseItem, isSelected && styles.exerciseItemSelected]}
         onPress={() => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          toggleExercise(activeDayId, item);
+          toggleExercise(activeGroupId, item);
         }}
         activeOpacity={0.7}
         accessibilityRole="checkbox"
@@ -57,24 +57,24 @@ export const ExerciseSelectionScreen: React.FC<ExerciseSelectionScreenProps> = (
       {/* Tabs */}
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsContainer} contentContainerStyle={styles.tabsContent}>
-          {draft.workoutDays.map((day) => {
-            const isActive = day.id === activeDayId;
-            const hasExercises = day.exercises.length > 0;
+          {draft.workoutGroups.map((group) => {
+            const isActive = group.id === activeGroupId;
+            const hasExercises = group.exercises.length > 0;
             return (
               <TouchableOpacity
-                key={day.id}
+                key={group.id}
                 style={[styles.tab, isActive && styles.tabActive]}
-                onPress={() => setActiveDayId(day.id)}
+                onPress={() => setActiveGroupId(group.id)}
                 accessibilityRole="button"
-                accessibilityLabel={`Select day ${day.label}`}
+                accessibilityLabel={`Select group ${group.label}`}
                 accessibilityState={{ selected: isActive }}
               >
                 <AppText style={[styles.tabText, isActive && styles.tabTextActive]}>
-                  {day.label}
+                  {group.label}
                 </AppText>
                 {hasExercises && (
                   <View style={styles.badge}>
-                    <AppText style={styles.badgeText}>{day.exercises.length}</AppText>
+                    <AppText style={styles.badgeText}>{group.exercises.length}</AppText>
                   </View>
                 )}
               </TouchableOpacity>
@@ -97,15 +97,15 @@ export const ExerciseSelectionScreen: React.FC<ExerciseSelectionScreenProps> = (
       </View>
 
       {/* Selected Preview */}
-      {activeDay && activeDay.exercises.length > 0 && (
+      {activeGroup && activeGroup.exercises.length > 0 && (
          <View style={styles.selectedPreview}>
-             <AppText variant="bodyLg" style={{marginBottom: 8, fontSize: 14}}>Selected ({activeDay.exercises.length})</AppText>
+             <AppText variant="bodyLg" style={{marginBottom: 8, fontSize: 14}}>Selected ({activeGroup.exercises.length})</AppText>
              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                 {activeDay.exercises.map(ex => (
+                 {activeGroup.exercises.map(ex => (
                      <View key={ex.id} style={styles.selectedChip}>
                          <AppText style={styles.selectedChipText}>{ex.name}</AppText>
                          <TouchableOpacity 
-                           onPress={() => toggleExercise(activeDayId, ex)} 
+                           onPress={() => toggleExercise(activeGroupId, ex)} 
                            style={styles.removeChip}
                            accessibilityRole="button"
                            accessibilityLabel={`Remove ${ex.name} from selection`}
