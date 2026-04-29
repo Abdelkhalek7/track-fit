@@ -13,9 +13,9 @@ import { MotionChart } from '../../components/workout/MotionChart';
 import { WorkoutSummaryCard } from '../../components/workout/WorkoutSummaryCard';
 import { ProgressOverviewCard } from '../../components/workout/ProgressOverviewCard';
 import { SensorStatusBadge } from '../../components/workout/SensorStatusBadge';
-import { SplitOnboardingFlow } from '../features/onboarding/split/screens/SplitOnboardingFlow';
-import { useSplitOnboardingStore } from '../features/onboarding/split/store/splitOnboardingStore';
-import { PersistedUserConfig } from '../features/onboarding/split/types/splitOnboarding.types';
+import { SplitOnboardingFlow } from '../../features/onboarding/split/screens/SplitOnboardingFlow';
+import { useSplitOnboardingStore } from '../../features/onboarding/split/store/splitOnboardingStore';
+import { PersistedUserConfig } from '../../features/onboarding/split/types/splitOnboarding.types';
 
 const USER_CONFIG_KEY = '@fit_app/user_split';
 
