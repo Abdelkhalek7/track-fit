@@ -74,7 +74,7 @@ export const DayAssignmentScreen: React.FC<DayAssignmentScreenProps> = ({ onNext
         
         {draft.isCustomSplit && (
             <View style={styles.customSection}>
-                 <AppText variant="subtitle" style={{marginBottom: 8}}>Manage Workouts</AppText>
+                 <AppText variant="heading2" style={{marginBottom: 8}}>Manage Workouts</AppText>
                  {draft.workoutDays.map((wd) => (
                       <View key={wd.id} style={styles.customWorkoutRow}>
                            <AppText>{wd.label}</AppText>

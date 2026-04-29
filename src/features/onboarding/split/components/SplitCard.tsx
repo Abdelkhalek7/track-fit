@@ -20,7 +20,7 @@ export const SplitCard: React.FC<SplitCardProps> = ({ split, isSelected, onSelec
       <View style={styles.header}>
         <View style={styles.titleRow}>
           <AppText style={styles.icon}>{split.icon}</AppText>
-          <AppText variant="subtitle" style={styles.title}>{split.name}</AppText>
+          <AppText variant="bodyLg" style={styles.title}>{split.name}</AppText>
         </View>
         <View style={[styles.pill, isSelected && styles.pillSelected]}>
           <AppText style={[styles.pillText, isSelected && styles.pillTextSelected]}>

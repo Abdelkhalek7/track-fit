@@ -14,7 +14,7 @@ export const useDraftPersistence = () => {
 
     timeoutRef.current = setTimeout(() => {
       saveDraft();
-    }, 1000); // 1s debounce
+    }, 1000) as unknown as NodeJS.Timeout; // 1s debounce
 
     return () => {
       if (timeoutRef.current) {

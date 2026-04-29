@@ -83,6 +83,6 @@ export const MASTER_EXERCISE_LIST: Exercise[] = [
   { id: 'cycling_stationary', name: 'Stationary Cycling', primaryMuscle: 'cardio', secondaryMuscles: ['legs'], equipment: 'machine', isCustom: false },
   { id: 'rowing_machine', name: 'Rowing Machine', primaryMuscle: 'cardio', secondaryMuscles: ['back', 'legs'], equipment: 'machine', isCustom: false },
   { id: 'stair_climber', name: 'Stair Climber', primaryMuscle: 'cardio', secondaryMuscles: ['legs', 'glutes'], equipment: 'machine', isCustom: false },
-  { id: 'elliptical', name: 'Elliptical', primaryMuscle: 'cardio', secondaryMuscles: ['legs', 'arms'], equipment: 'machine', isCustom: false },
+  { id: 'elliptical', name: 'Elliptical', primaryMuscle: 'cardio', secondaryMuscles: ['legs'], equipment: 'machine', isCustom: false },
   { id: 'jump_rope', name: 'Jump Rope', primaryMuscle: 'cardio', secondaryMuscles: ['legs', 'shoulders'], equipment: 'other', isCustom: false },
 ];

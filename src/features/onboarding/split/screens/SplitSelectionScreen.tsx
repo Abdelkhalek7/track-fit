@@ -56,7 +56,7 @@ export const SplitSelectionScreen: React.FC<SplitSelectionScreenProps> = ({ onNe
                 size={24} 
                 color={selectedId === 'custom' ? Colors.primary : Colors.textSecondary} 
               />
-              <AppText variant="subtitle" style={[styles.customTitle, selectedId === 'custom' && { color: Colors.primary }]}>
+              <AppText variant="bodyLg" style={[styles.customTitle, selectedId === 'custom' && { color: Colors.primary }]}>
                 Custom Split
               </AppText>
             </View>

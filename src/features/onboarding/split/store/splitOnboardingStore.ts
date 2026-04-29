@@ -74,7 +74,7 @@ export const useSplitOnboardingStore = create<SplitOnboardingState>((set, get) =
   setStep: (step: number) => {
     set((state) => ({
       currentStep: step,
-      draft: { ...state.draft, currentStep: step as any, lastSavedAt: new Date().toISOString() },
+      draft: { ...state.draft, currentStep: step as 0 | 1 | 2 | 3 | 4, lastSavedAt: new Date().toISOString() },
     }));
   },
 
@@ -288,7 +288,10 @@ export const useSplitOnboardingStore = create<SplitOnboardingState>((set, get) =
   },
   
   skipOnboarding: () => {
-     set({ draft: defaultDraft, currentStep: 0 });
+     set((state) => ({ 
+       draft: { ...state.draft, isSkipped: true }, 
+       currentStep: 0 
+     }));
   },
 
   resetDraft: () => {

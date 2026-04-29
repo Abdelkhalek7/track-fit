@@ -42,7 +42,8 @@ export interface UserSplit {
 // Persisted to AsyncStorage under key: @fit_app/split_onboarding_draft
 export interface SplitOnboardingDraft {
   version: number;               // for schema migration; start at 1
-  currentStep: 1 | 2 | 3 | 4;
+  currentStep: 0 | 1 | 2 | 3 | 4;
+  isSkipped?: boolean;
   selectedSplitId: string | null;
   isCustomSplit: boolean;
   customSplitName: string;

@@ -43,7 +43,7 @@ export const ExerciseSelectionScreen: React.FC<ExerciseSelectionScreenProps> = (
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
       <View style={styles.header}>
-         <AppText variant="heading3" style={styles.title}>Add Exercises</AppText>
+         <AppText variant="heading2" style={styles.title}>Add Exercises</AppText>
       </View>
 
       {/* Tabs */}
@@ -87,7 +87,7 @@ export const ExerciseSelectionScreen: React.FC<ExerciseSelectionScreenProps> = (
       {/* Selected Preview */}
       {activeDay && activeDay.exercises.length > 0 && (
          <View style={styles.selectedPreview}>
-             <AppText variant="subtitle" style={{marginBottom: 8, fontSize: 14}}>Selected ({activeDay.exercises.length})</AppText>
+             <AppText variant="bodyLg" style={{marginBottom: 8, fontSize: 14}}>Selected ({activeDay.exercises.length})</AppText>
              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                  {activeDay.exercises.map(ex => (
                      <View key={ex.id} style={styles.selectedChip}>
