@@ -522,39 +522,39 @@ interface SplitOnboardingState {
 
 ### Phase A — Foundation & Data Layer
 
-- [ ] **A1** Define all TypeScript types in `splitOnboarding.types.ts`
-- [ ] **A2** Populate `presetSplits.ts` with all 5 preset splits and their default schedules
-- [ ] **A3** Create and curate `masterExerciseList.ts` (~200 exercises across all muscle groups)
-- [ ] **A4** Set up the Zustand store (`splitOnboardingStore.ts`) with all actions
-- [ ] **A5** Implement `useDraftPersistence` hook with debounced AsyncStorage writes
-- [ ] **A6** Implement draft hydration on app launch (rehydrate store from AsyncStorage)
-- [ ] **A7** Wire up the onboarding gate logic in the Workout tab navigator
+- [x] **A1** Define all TypeScript types in `splitOnboarding.types.ts`
+- [x] **A2** Populate `presetSplits.ts` with all 5 preset splits and their default schedules
+- [x] **A3** Create and curate `masterExerciseList.ts` (~200 exercises across all muscle groups)
+- [x] **A4** Set up the Zustand store (`splitOnboardingStore.ts`) with all actions
+- [x] **A5** Implement `useDraftPersistence` hook with debounced AsyncStorage writes
+- [x] **A6** Implement draft hydration on app launch (rehydrate store from AsyncStorage)
+- [x] **A7** Wire up the onboarding gate logic in the Workout tab navigator
 
 ### Phase B — Navigation Shell
 
-- [ ] **B1** Create the onboarding modal stack navigator (full-screen, no back gesture)
-- [ ] **B2** Implement `OnboardingProgressBar` component with animated fill
-- [ ] **B3** Implement `OnboardingBottomBar` (Back / Next / Finish) with disabled states
-- [ ] **B4** Write navigation guard: redirect to Gate Screen if `splitOnboardingComplete === false`
+- [x] **B1** Create the onboarding modal stack navigator (full-screen, no back gesture)
+- [x] **B2** Implement `OnboardingProgressBar` component with animated fill
+- [x] **B3** Implement `OnboardingBottomBar` (Back / Next / Finish) with disabled states
+- [x] **B4** Write navigation guard: redirect to Gate Screen if `splitOnboardingComplete === false`
 
 ### Phase C — Screen Implementation
 
-- [ ] **C1** Build `SplitGateScreen` (Step 0) — welcome copy, Continue/Skip CTAs, draft detection
-- [ ] **C2** Build `SplitCard` component with selection animation
-- [ ] **C3** Build `SplitSelectionScreen` (Step 1) — render preset + custom cards, single-select logic
-- [ ] **C4** Build `WeekDayGrid` component — 7-day grid, tap-to-assign, rest day state
-- [ ] **C5** Build `WorkoutDayPill` component — coloured (assigned) and grey (rest) variants
-- [ ] **C6** Build `EditableWorkoutLabel` — inline text input with character limit for custom split
-- [ ] **C7** Build `DayAssignmentScreen` (Step 2) — preset pre-fill, drag-to-reorder, rest day toggling
-- [ ] **C8** Build `ExerciseSearchBar` with 300ms debounce
-- [ ] **C9** Build `FilterChipRow` — muscle group + equipment filters
-- [ ] **C10** Build `ExerciseListItem` — name, muscle chip, equipment icon, add/remove toggle
-- [ ] **C11** Build `SelectedExercisesList` — draggable reorderable list of added exercises
-- [ ] **C12** Build `AddCustomExerciseSheet` — bottom sheet with `react-hook-form` form + validation
-- [ ] **C13** Build `useExerciseSearch` hook — in-memory search + multi-filter logic
-- [ ] **C14** Build `ExerciseSelectionScreen` (Step 3) — day tab bar, exercise list, sub-navigation
-- [ ] **C15** Build `SplitReviewScreen` (Step 4) — accordion summary, edit links, save CTA
-- [ ] **C16** Implement success animation (Lottie or animated checkmark) on save
+- [x] **C1** Build `SplitGateScreen` (Step 0) — welcome copy, Continue/Skip CTAs, draft detection
+- [x] **C2** Build `SplitCard` component with selection animation
+- [x] **C3** Build `SplitSelectionScreen` (Step 1) — render preset + custom cards, single-select logic
+- [x] **C4** Build `WeekDayGrid` component — 7-day grid, tap-to-assign, rest day state
+- [x] **C5** Build `WorkoutDayPill` component — coloured (assigned) and grey (rest) variants
+- [x] **C6** Build `EditableWorkoutLabel` — inline text input with character limit for custom split
+- [x] **C7** Build `DayAssignmentScreen` (Step 2) — preset pre-fill, drag-to-reorder, rest day toggling
+- [x] **C8** Build `ExerciseSearchBar` with 300ms debounce
+- [x] **C9** Build `FilterChipRow` — muscle group + equipment filters
+- [x] **C10** Build `ExerciseListItem` — name, muscle chip, equipment icon, add/remove toggle
+- [x] **C11** Build `SelectedExercisesList` — draggable reorderable list of added exercises
+- [x] **C12** Build `AddCustomExerciseSheet` — bottom sheet with `react-hook-form` form + validation
+- [x] **C13** Build `useExerciseSearch` hook — in-memory search + multi-filter logic
+- [x] **C14** Build `ExerciseSelectionScreen` (Step 3) — day tab bar, exercise list, sub-navigation
+- [x] **C15** Build `SplitReviewScreen` (Step 4) — accordion summary, edit links, save CTA
+- [x] **C16** Implement success animation (Lottie or animated checkmark) on save
 
 ### Phase D — Edge Cases & Validation
 
