@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, TextInput, FlatList, ScrollView } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, TextInput, ScrollView } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '../../../../components/common/AppText';
 import { Colors } from '../../../../constants/colors';
@@ -26,8 +28,14 @@ export const ExerciseSelectionScreen: React.FC<ExerciseSelectionScreenProps> = (
     return (
       <TouchableOpacity 
         style={[styles.exerciseItem, isSelected && styles.exerciseItemSelected]}
-        onPress={() => toggleExercise(activeDayId, item)}
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          toggleExercise(activeDayId, item);
+        }}
         activeOpacity={0.7}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: isSelected }}
+        accessibilityLabel={item.name}
       >
         <View style={styles.exerciseInfo}>
           <AppText style={styles.exerciseName}>{item.name}</AppText>
@@ -57,6 +65,9 @@ export const ExerciseSelectionScreen: React.FC<ExerciseSelectionScreenProps> = (
                 key={day.id}
                 style={[styles.tab, isActive && styles.tabActive]}
                 onPress={() => setActiveDayId(day.id)}
+                accessibilityRole="button"
+                accessibilityLabel={`Select day ${day.label}`}
+                accessibilityState={{ selected: isActive }}
               >
                 <AppText style={[styles.tabText, isActive && styles.tabTextActive]}>
                   {day.label}
@@ -81,6 +92,7 @@ export const ExerciseSelectionScreen: React.FC<ExerciseSelectionScreenProps> = (
           placeholderTextColor={Colors.textMuted}
           value={searchQuery}
           onChangeText={setSearchQuery}
+          accessibilityLabel="Search exercises"
         />
       </View>
 
@@ -92,7 +104,12 @@ export const ExerciseSelectionScreen: React.FC<ExerciseSelectionScreenProps> = (
                  {activeDay.exercises.map(ex => (
                      <View key={ex.id} style={styles.selectedChip}>
                          <AppText style={styles.selectedChipText}>{ex.name}</AppText>
-                         <TouchableOpacity onPress={() => toggleExercise(activeDayId, ex)} style={styles.removeChip}>
+                         <TouchableOpacity 
+                           onPress={() => toggleExercise(activeDayId, ex)} 
+                           style={styles.removeChip}
+                           accessibilityRole="button"
+                           accessibilityLabel={`Remove ${ex.name} from selection`}
+                         >
                              <MaterialCommunityIcons name="close" size={14} color={Colors.surfaceAlt} />
                          </TouchableOpacity>
                      </View>
@@ -102,20 +119,34 @@ export const ExerciseSelectionScreen: React.FC<ExerciseSelectionScreenProps> = (
       )}
 
       {/* Exercise List */}
-      <FlatList
-        data={filteredExercises}
-        keyExtractor={(item) => item.id}
-        renderItem={renderExerciseItem}
-        contentContainerStyle={styles.listContent}
-        keyboardShouldPersistTaps="handled"
-      />
+      <View style={{ flex: 1, minHeight: 200 }}>
+        <FlashList
+          data={filteredExercises}
+          keyExtractor={(item) => item.id}
+          renderItem={renderExerciseItem}
+          contentContainerStyle={styles.listContent}
+          keyboardShouldPersistTaps="handled"
+          // @ts-ignore
+          estimatedItemSize={72}
+        />
+      </View>
 
       {/* Bottom Bar */}
       <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.backButton} onPress={onBack}>
+        <TouchableOpacity 
+          style={styles.backButton} 
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
            <MaterialCommunityIcons name="arrow-left" size={24} color={Colors.textPrimary} />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.nextButton} onPress={onNext}>
+        <TouchableOpacity 
+          style={styles.nextButton} 
+          onPress={onNext}
+          accessibilityRole="button"
+          accessibilityLabel="Finish setup"
+        >
           <AppText style={styles.nextText}>Finish Setup →</AppText>
         </TouchableOpacity>
       </View>

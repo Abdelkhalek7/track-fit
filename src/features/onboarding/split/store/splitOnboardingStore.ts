@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert } from 'react-native';
 import { Exercise, SplitOnboardingDraft, WorkoutDay, WorkoutDayAssignment, UserSplit, PersistedUserConfig } from '../types/splitOnboarding.types';
 import { PRESET_SPLITS } from '../constants/presetSplits';
 
@@ -63,6 +64,12 @@ export const useSplitOnboardingStore = create<SplitOnboardingState>((set, get) =
         if (storedDraft.version === defaultDraft.version) {
           set({ draft: storedDraft, currentStep: storedDraft.currentStep, isHydrated: true, isLoading: false });
           return;
+        } else {
+          await AsyncStorage.removeItem(DRAFT_STORAGE_KEY);
+          Alert.alert(
+            'App Updated',
+            'We updated the setup flow — let\'s start fresh. It\'ll only take a minute.'
+          );
         }
       }
     } catch (e) {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '../../../../components/common/AppText';
 import { Colors } from '../../../../constants/colors';
@@ -16,9 +16,16 @@ export const SplitReviewScreen: React.FC<SplitReviewScreenProps> = ({ onBack, on
 
   const handleSave = async () => {
     try {
+      const hasEmptyDays = draft.workoutDays.some(d => draft.weekSchedule.some(s => s.workoutDayId === d.id) && d.exercises.length === 0);
+      
       await completeSplit();
+      
+      if (hasEmptyDays) {
+        Alert.alert('Plan Saved', 'Some days have no exercises. You can add them later.');
+      }
     } catch (e) {
       console.error('Failed to complete split', e);
+      Alert.alert('Error', 'Failed to save your plan. Please try again.');
     }
   };
 
@@ -45,7 +52,11 @@ export const SplitReviewScreen: React.FC<SplitReviewScreenProps> = ({ onBack, on
                   <View style={styles.dayHeader}>
                     <AppText style={styles.dayName}>{dayName}</AppText>
                     {!isRest && (
-                      <TouchableOpacity onPress={() => workoutDay && onEditDay(workoutDay.id)}>
+                      <TouchableOpacity 
+                        onPress={() => workoutDay && onEditDay(workoutDay.id)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Edit ${workoutDay?.label} exercises`}
+                      >
                         <MaterialCommunityIcons name="pencil-outline" size={20} color={Colors.primary} />
                       </TouchableOpacity>
                     )}
@@ -79,13 +90,21 @@ export const SplitReviewScreen: React.FC<SplitReviewScreenProps> = ({ onBack, on
       </ScrollView>
 
       <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.backButton} onPress={onBack} disabled={isSaving}>
+        <TouchableOpacity 
+          style={styles.backButton} 
+          onPress={onBack} 
+          disabled={isSaving}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
            <MaterialCommunityIcons name="arrow-left" size={24} color={Colors.textPrimary} />
         </TouchableOpacity>
         <TouchableOpacity 
           style={[styles.saveButton, isSaving && styles.saveButtonDisabled]} 
           onPress={handleSave}
           disabled={isSaving}
+          accessibilityRole="button"
+          accessibilityLabel="Save and start training"
         >
           {isSaving ? (
             <ActivityIndicator color={Colors.background} />

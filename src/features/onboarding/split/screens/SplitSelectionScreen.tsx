@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, ScrollView, Animated } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView, Animated, Alert } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '../../../../components/common/AppText';
 import { Colors } from '../../../../constants/colors';
@@ -18,12 +19,31 @@ export const SplitSelectionScreen: React.FC<SplitSelectionScreenProps> = ({ onNe
   const [selectedId, setSelectedId] = useState<string | null>(draft.selectedSplitId);
 
   const handleSelect = (id: string, isCustom: boolean) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (selectedId === id) {
       setSelectedId(null);
       selectSplit('', false); // Clear
     } else {
-      setSelectedId(id);
-      selectSplit(id, isCustom);
+      if (draft.selectedSplitId && draft.selectedSplitId !== id) {
+        Alert.alert(
+          'Change Split?',
+          'Changing your split will reset your day assignments and exercises. Continue?',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { 
+              text: 'Change', 
+              style: 'destructive', 
+              onPress: () => {
+                setSelectedId(id);
+                selectSplit(id, isCustom);
+              } 
+            }
+          ]
+        );
+      } else {
+        setSelectedId(id);
+        selectSplit(id, isCustom);
+      }
     }
   };
 
@@ -49,6 +69,8 @@ export const SplitSelectionScreen: React.FC<SplitSelectionScreenProps> = ({ onNe
             style={[styles.customCard, selectedId === 'custom' && styles.customCardSelected]}
             onPress={() => handleSelect('custom', true)}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Create a custom split"
           >
             <View style={styles.customCardHeader}>
               <MaterialCommunityIcons 
@@ -66,13 +88,20 @@ export const SplitSelectionScreen: React.FC<SplitSelectionScreenProps> = ({ onNe
       </ScrollView>
 
       <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.backButton} onPress={onBack}>
+        <TouchableOpacity 
+          style={styles.backButton} 
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
            <MaterialCommunityIcons name="arrow-left" size={24} color={Colors.textPrimary} />
         </TouchableOpacity>
         <TouchableOpacity 
           style={[styles.nextButton, isNextDisabled && styles.nextButtonDisabled]} 
           onPress={onNext}
           disabled={isNextDisabled}
+          accessibilityRole="button"
+          accessibilityLabel="Go to next step"
         >
           <AppText style={[styles.nextText, isNextDisabled && styles.nextTextDisabled]}>Next →</AppText>
         </TouchableOpacity>

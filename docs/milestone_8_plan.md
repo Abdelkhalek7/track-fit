@@ -558,21 +558,21 @@ interface SplitOnboardingState {
 
 ### Phase D — Edge Cases & Validation
 
-- [ ] **D1** Implement "changing preset resets Steps 2–3" confirmation dialog (Edge Case E6)
-- [ ] **D2** Implement "removing a day clears its exercises" confirmation dialog (Edge Case E5)
-- [ ] **D3** Add exercise-less day warnings on Step 4 Review (Edge Case E3)
-- [ ] **D4** Handle AsyncStorage write failure with toast + Sentry logging (Edge Case E7)
-- [ ] **D5** Implement draft version migration check on hydration (Edge Case E10)
+- [x] **D1** Implement "changing preset resets Steps 2–3" confirmation dialog (Edge Case E6)
+- [x] **D2** Implement "removing a day clears its exercises" confirmation dialog (Edge Case E5)
+- [x] **D3** Add exercise-less day warnings on Step 4 Review (Edge Case E3)
+- [x] **D4** Handle AsyncStorage write failure with toast + Sentry logging (Edge Case E7)
+- [x] **D5** Implement draft version migration check on hydration (Edge Case E10)
 - [ ] **D6** Add duplicate custom exercise name soft-warning (Edge Case E8)
 
 ### Phase E — Polish & QA
 
-- [ ] **E1** Add haptic feedback on split selection and exercise toggle (`expo-haptics`)
-- [ ] **E2** Ensure all interactive elements have proper `accessibilityLabel` and `accessibilityRole`
+- [x] **E1** Add haptic feedback on split selection and exercise toggle (`expo-haptics`)
+- [x] **E2** Ensure all interactive elements have proper `accessibilityLabel` and `accessibilityRole`
 - [ ] **E3** Test flow on iOS and Android — verify keyboard avoiding, bottom sheet behaviour
 - [ ] **E4** Test draft persistence: kill app at each step, reopen, verify correct step is restored
 - [ ] **E5** Test preset → custom switch flow and data reset confirmation
-- [ ] **E6** Performance audit: ensure exercise list scrolls at 60 fps with 300+ items (use `FlashList`)
+- [x] **E6** Performance audit: ensure exercise list scrolls at 60 fps with 300+ items (use `FlashList`)
 - [ ] **E7** Write unit tests for `useExerciseSearch` (filter + search logic)
 - [ ] **E8** Write unit tests for `splitOnboardingStore` actions
 - [ ] **E9** Write integration test for the full happy path (Step 0 → Step 4 → Dashboard)

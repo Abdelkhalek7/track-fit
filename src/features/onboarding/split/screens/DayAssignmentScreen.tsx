@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '../../../../components/common/AppText';
 import { Colors } from '../../../../constants/colors';
@@ -38,6 +38,22 @@ export const DayAssignmentScreen: React.FC<DayAssignmentScreenProps> = ({ onNext
     }
   };
 
+  const handleRemoveDay = (id: string, label: string) => {
+    const day = draft.workoutDays.find(d => d.id === id);
+    if (day && day.exercises.length > 0) {
+      Alert.alert(
+        'Remove Workout Day?',
+        `Removing '${label}' will also remove the ${day.exercises.length} exercise(s) assigned to it. Continue?`,
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Remove', style: 'destructive', onPress: () => removeWorkoutDay(id) }
+        ]
+      );
+    } else {
+      removeWorkoutDay(id);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -62,6 +78,9 @@ export const DayAssignmentScreen: React.FC<DayAssignmentScreenProps> = ({ onNext
                   style={[styles.pill, workoutDay ? styles.pillAssigned : styles.pillRest]}
                   onPress={() => handleAssign(index)}
                   activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Assign workout for ${displayDayName}`}
+                  accessibilityState={{ selected: !!workoutDay }}
                 >
                   <AppText style={[styles.pillText, workoutDay && styles.pillTextAssigned]}>
                     {workoutDay ? workoutDay.label : 'Rest'}
@@ -78,12 +97,21 @@ export const DayAssignmentScreen: React.FC<DayAssignmentScreenProps> = ({ onNext
                  {draft.workoutDays.map((wd) => (
                       <View key={wd.id} style={styles.customWorkoutRow}>
                            <AppText>{wd.label}</AppText>
-                           <TouchableOpacity onPress={() => removeWorkoutDay(wd.id)}>
+                           <TouchableOpacity 
+                             onPress={() => handleRemoveDay(wd.id, wd.label)}
+                             accessibilityRole="button"
+                             accessibilityLabel={`Remove workout day ${wd.label}`}
+                           >
                                <MaterialCommunityIcons name="trash-can-outline" size={20} color={Colors.danger} />
                            </TouchableOpacity>
                       </View>
                  ))}
-                 <TouchableOpacity style={styles.addWorkoutBtn} onPress={addWorkoutDay}>
+                 <TouchableOpacity 
+                   style={styles.addWorkoutBtn} 
+                   onPress={addWorkoutDay}
+                   accessibilityRole="button"
+                   accessibilityLabel="Add another workout day"
+                 >
                       <MaterialCommunityIcons name="plus" size={20} color={Colors.primary} />
                       <AppText style={{color: Colors.primary}}>Add Workout Day</AppText>
                  </TouchableOpacity>
@@ -93,13 +121,20 @@ export const DayAssignmentScreen: React.FC<DayAssignmentScreenProps> = ({ onNext
       </ScrollView>
 
       <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.backButton} onPress={onBack}>
+        <TouchableOpacity 
+          style={styles.backButton} 
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
            <MaterialCommunityIcons name="arrow-left" size={24} color={Colors.textPrimary} />
         </TouchableOpacity>
         <TouchableOpacity 
           style={[styles.nextButton, isNextDisabled && styles.nextButtonDisabled]} 
           onPress={onNext}
           disabled={isNextDisabled}
+          accessibilityRole="button"
+          accessibilityLabel="Go to next step"
         >
           <AppText style={[styles.nextText, isNextDisabled && styles.nextTextDisabled]}>Next →</AppText>
         </TouchableOpacity>

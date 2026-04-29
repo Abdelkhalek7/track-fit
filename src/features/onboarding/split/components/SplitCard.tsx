@@ -16,6 +16,9 @@ export const SplitCard: React.FC<SplitCardProps> = ({ split, isSelected, onSelec
       style={[styles.card, isSelected && styles.cardSelected]}
       onPress={onSelect}
       activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel={`Select ${split.name} split, ${split.daysPerWeek} days per week`}
+      accessibilityState={{ selected: isSelected }}
     >
       <View style={styles.header}>
         <View style={styles.titleRow}>

@@ -109,7 +109,7 @@ export const LoginScreen = () => {
         {/* Footer */}
         <View style={styles.footer}>
           <AppText variant="bodyMd" color={Colors.textSecondary}>
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
           </AppText>
           <TouchableOpacity onPress={() => navigation.navigate('Signup')}>
             <AppText variant="bodyMd" color={Colors.primary} style={{ fontWeight: '600' }}>
