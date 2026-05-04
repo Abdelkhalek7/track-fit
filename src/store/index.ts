@@ -9,6 +9,7 @@ import plannerReducer from "./slices/plannerSlice";
 import activeWorkoutReducer from "./slices/activeWorkoutSlice";
 import { baseApi } from "./api/baseApi";
 import { workoutPersistenceMiddleware } from "./middleware/workoutPersistence";
+import { authPersistenceMiddleware } from "./middleware/authPersistence";
 
 const rootReducer = combineReducers({
   auth: authReducer,
@@ -28,6 +29,7 @@ export const store = configureStore({
     getDefaultMiddleware().concat(
       baseApi.middleware,
       workoutPersistenceMiddleware as any,
+      authPersistenceMiddleware as any,
     ),
 });
 

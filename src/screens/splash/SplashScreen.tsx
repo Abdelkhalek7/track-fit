@@ -5,6 +5,10 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { AppText } from '../../components/common/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useDispatch } from 'react-redux';
+import { setCredentials } from '../../store/slices/authSlice';
+import { AUTH_SESSION_KEY } from '../../store/middleware/authPersistence';
 
 const { width, height } = Dimensions.get('window');
 
@@ -14,6 +18,7 @@ interface SplashScreenProps {
 
 export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
   const insets = useSafeAreaInsets();
+  const dispatch = useDispatch();
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.9)).current;
@@ -41,7 +46,9 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
     ]).start();
 
     // Loading dots animation
+    let dotsAnimating = true;
     const animateDots = () => {
+      if (!dotsAnimating) return;
       const duration = 400;
       Animated.sequence([
         Animated.timing(dot1, { toValue: 1, duration, useNativeDriver: true }),
@@ -52,17 +59,44 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
           Animated.timing(dot2, { toValue: 0.2, duration, useNativeDriver: true }),
           Animated.timing(dot3, { toValue: 0.2, duration, useNativeDriver: true }),
         ]),
-      ]).start(() => animateDots());
+      ]).start(() => {
+        if (dotsAnimating) animateDots();
+      });
     };
 
     animateDots();
 
-    // Finish splash after 2.5 seconds
-    const timer = setTimeout(() => {
-      onFinish?.();
-    }, 2500);
+    // Restore session and wait for minimum splash time
+    const restoreSession = async () => {
+      try {
+        const [authDataStr] = await Promise.all([
+          AsyncStorage.getItem(AUTH_SESSION_KEY),
+          new Promise(resolve => setTimeout(resolve, 2500))
+        ]);
 
-    return () => clearTimeout(timer);
+        if (authDataStr) {
+          const authData = JSON.parse(authDataStr);
+          if (authData.token && authData.user) {
+            dispatch(setCredentials({
+              user: authData.user,
+              token: authData.token,
+              refreshToken: authData.refreshToken
+            }));
+          }
+        }
+      } catch (error) {
+        console.log('Error restoring auth session', error);
+      } finally {
+        dotsAnimating = false;
+        onFinish?.();
+      }
+    };
+
+    restoreSession();
+
+    return () => {
+      dotsAnimating = false;
+    };
   }, []);
 
   return (
