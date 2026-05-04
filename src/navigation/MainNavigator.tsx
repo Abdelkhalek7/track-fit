@@ -13,10 +13,6 @@ import { CreatePostScreen } from "../screens/community/CreatePostScreen";
 import { UserProfileScreen } from "../screens/community/UserProfileScreen";
 // Activity Screens
 import { ExerciseProgressScreen } from "../screens/activity/ExerciseProgressScreen";
-// Planner Screens
-import { MonthlyCalendarScreen } from "../screens/planner/MonthlyCalendarScreen";
-import { ExerciseLibraryScreen } from "../screens/planner/ExerciseLibraryScreen";
-import { WorkoutBuilderScreen } from "../screens/planner/WorkoutBuilderScreen";
 
 import { MainStackParamList } from "../types/navigation.types";
 
@@ -50,11 +46,6 @@ export const MainNavigator = () => {
         name="ExerciseProgress"
         component={ExerciseProgressScreen}
       />
-
-      {/* Planner Stack extensions */}
-      <Stack.Screen name="MonthlyCalendar" component={MonthlyCalendarScreen} />
-      <Stack.Screen name="ExerciseLibrary" component={ExerciseLibraryScreen} />
-      <Stack.Screen name="WorkoutBuilder" component={WorkoutBuilderScreen} />
     </Stack.Navigator>
   );
 };

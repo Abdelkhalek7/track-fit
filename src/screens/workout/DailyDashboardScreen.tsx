@@ -29,7 +29,7 @@ export const DailyDashboardScreen = ({ navigation }: any) => {
   const dayName = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
   const dateStr = currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   
-  const templates = useSelector((state: RootState) => state.planner.savedTemplates);
+  const templates: SavedTemplate[] = [];
   const currentSession = useSelector((state: RootState) => state.activeWorkout.currentSession);
   
   useEffect(() => {
@@ -181,7 +181,7 @@ export const DailyDashboardScreen = ({ navigation }: any) => {
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Daily Routines</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Planner')}>
+        <TouchableOpacity onPress={() => Alert.alert('Coming Soon', 'Planner feature is disabled.')}>
           <Text style={styles.seeAll}>Edit Plan</Text>
         </TouchableOpacity>
       </View>
@@ -198,7 +198,7 @@ export const DailyDashboardScreen = ({ navigation }: any) => {
             <Text style={styles.emptyText}>No templates found. Head to the Planner to create your split!</Text>
             <TouchableOpacity 
               style={styles.createBtn}
-              onPress={() => navigation.navigate('Planner')}
+              onPress={() => Alert.alert('Coming Soon', 'Planner feature is disabled.')}
             >
               <Text style={styles.createBtnText}>Go to Planner</Text>
             </TouchableOpacity>

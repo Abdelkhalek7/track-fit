@@ -5,7 +5,6 @@ import nutritionReducer from "./slices/nutritionSlice";
 import communityReducer from "./slices/communitySlice";
 import aiReducer from "./slices/aiSlice";
 import activityReducer from "./slices/activitySlice";
-import plannerReducer from "./slices/plannerSlice";
 import activeWorkoutReducer from "./slices/activeWorkoutSlice";
 import { baseApi } from "./api/baseApi";
 import { workoutPersistenceMiddleware } from "./middleware/workoutPersistence";
@@ -18,7 +17,6 @@ const rootReducer = combineReducers({
   community: communityReducer,
   ai: aiReducer,
   activity: activityReducer,
-  planner: plannerReducer,
   activeWorkout: activeWorkoutReducer,
   [baseApi.reducerPath]: baseApi.reducer,
 });
