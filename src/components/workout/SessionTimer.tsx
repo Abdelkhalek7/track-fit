@@ -9,7 +9,7 @@ export const SessionTimer: React.FC<SessionTimerProps> = ({ isActive }) => {
   const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval>;
     if (isActive) {
       interval = setInterval(() => {
         setSeconds((s) => s + 1);

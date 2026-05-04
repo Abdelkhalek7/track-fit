@@ -1,4 +1,4 @@
-import { configureStore } from "@reduxjs/toolkit";
+import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import authReducer from "./slices/authSlice";
 import workoutReducer from "./slices/workoutSlice";
 import nutritionReducer from "./slices/nutritionSlice";
@@ -10,18 +10,20 @@ import activeWorkoutReducer from "./slices/activeWorkoutSlice";
 import { baseApi } from "./api/baseApi";
 import { workoutPersistenceMiddleware } from "./middleware/workoutPersistence";
 
+const rootReducer = combineReducers({
+  auth: authReducer,
+  workout: workoutReducer,
+  nutrition: nutritionReducer,
+  community: communityReducer,
+  ai: aiReducer,
+  activity: activityReducer,
+  planner: plannerReducer,
+  activeWorkout: activeWorkoutReducer,
+  [baseApi.reducerPath]: baseApi.reducer,
+});
+
 export const store = configureStore({
-  reducer: {
-    auth: authReducer,
-    workout: workoutReducer,
-    nutrition: nutritionReducer,
-    community: communityReducer,
-    ai: aiReducer,
-    activity: activityReducer,
-    planner: plannerReducer,
-    activeWorkout: activeWorkoutReducer,
-    [baseApi.reducerPath]: baseApi.reducer,
-  },
+  reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(
       baseApi.middleware,
@@ -29,5 +31,5 @@ export const store = configureStore({
     ),
 });
 
-export type RootState = ReturnType<typeof store.getState>;
+export type RootState = ReturnType<typeof rootReducer>;
 export type AppDispatch = typeof store.dispatch;
