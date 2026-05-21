@@ -1,18 +1,30 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { FoodItem } from '../../types/nutrition.types';
 
 interface FoodItemRowProps {
   item: FoodItem;
+  onDelete?: () => void;
 }
 
-export const FoodItemRow = ({ item }: FoodItemRowProps) => {
+export const FoodItemRow = ({ item, onDelete }: FoodItemRowProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.mainInfo}>
-        <Text style={styles.name}>{item.name}</Text>
-        <Text style={styles.calories}>{item.calories} kcal</Text>
+        <View style={styles.nameContainer}>
+          <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
+          {item.brand && <Text style={styles.brand} numberOfLines={1}>{item.brand}</Text>}
+        </View>
+        <View style={styles.rightHeader}>
+          <Text style={styles.calories}>{item.calories} kcal</Text>
+          {onDelete && (
+            <TouchableOpacity onPress={onDelete} style={styles.deleteButton} activeOpacity={0.7}>
+              <MaterialCommunityIcons name="trash-can-outline" size={16} color={Colors.danger} />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
       <View style={styles.macrosRow}>
         <View style={styles.macroBadge}>
@@ -45,15 +57,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 6,
   },
+  nameContainer: {
+    flex: 1,
+    marginRight: 8,
+  },
   name: {
     color: Colors.textPrimary,
     fontSize: 16,
     fontWeight: '500',
   },
+  brand: {
+    color: Colors.textSecondary,
+    fontSize: 11,
+    marginTop: 1,
+  },
+  rightHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   calories: {
     color: Colors.textPrimary,
     fontSize: 14,
     fontWeight: '600',
+  },
+  deleteButton: {
+    padding: 6,
+    borderRadius: 6,
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
   },
   macrosRow: {
     flexDirection: 'row',

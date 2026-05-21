@@ -1,32 +1,217 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { RootState } from '../../store';
 import { Colors } from '../../constants/colors';
 import { DateSelector } from '../../components/nutrition/DateSelector';
 import { CalorieDonutChart } from '../../components/nutrition/CalorieDonutChart';
 import { MacroProgressBar } from '../../components/nutrition/MacroProgressBar';
 import { MealSection } from '../../components/nutrition/MealSection';
+import { NutritionOnboardingFlow } from './NutritionOnboardingFlow';
+import { setNutritionOnboardingState, setDailyLog } from '../../store/slices/nutritionSlice';
+import { DailyNutrition, Meal } from '../../types/nutrition.types';
+
+import { useAuth } from '../../hooks/useAuth';
+import { onboardingService } from '../../services/onboarding.service';
+import { mealsService } from '../../services/meals.service';
+
+const NUTRITION_CONFIG_KEY = '@fit_app/user_nutrition';
+
+const mapServerLogToDailyNutrition = (serverData: any, goalCalories: number): DailyNutrition => {
+  const groupedMealsMap: Record<string, Meal> = {
+    Breakfast: { id: 'breakfast', type: 'Breakfast', time: 'Morning', items: [] },
+    Lunch: { id: 'lunch', type: 'Lunch', time: 'Midday', items: [] },
+    Dinner: { id: 'dinner', type: 'Dinner', time: 'Evening', items: [] },
+    Snacks: { id: 'snacks', type: 'Snacks', time: 'Anytime', items: [] },
+  };
+
+  if (serverData && Array.isArray(serverData.meals)) {
+    serverData.meals.forEach((m: any) => {
+      let typeKey: 'Breakfast' | 'Lunch' | 'Dinner' | 'Snacks' = 'Breakfast';
+      const serverType = (m.mealType || 'breakfast').toLowerCase();
+      if (serverType === 'breakfast') typeKey = 'Breakfast';
+      else if (serverType === 'lunch') typeKey = 'Lunch';
+      else if (serverType === 'dinner') typeKey = 'Dinner';
+      else if (serverType === 'snacks' || serverType === 'snack') typeKey = 'Snacks';
+
+      groupedMealsMap[typeKey].items.push({
+        id: m._id,
+        name: m.name_en || m.name_ar || 'Unknown Food',
+        brand: m.name_ar && m.name_en ? `(${m.name_ar})` : undefined,
+        quantity: m.weight || 0,
+        unit: 'g',
+        calories: m.calories || 0,
+        proteinG: m.protein || 0,
+        carbsG: m.carbs || 0,
+        fatG: m.fat || 0,
+        imageUrl: m.image_url || undefined,
+      });
+    });
+  }
+
+  return {
+    date: serverData?.date || new Date().toISOString().split('T')[0],
+    totalCalories: serverData?.totals?.calories || 0,
+    goalCalories: goalCalories,
+    proteinG: serverData?.totals?.protein || 0,
+    carbsG: serverData?.totals?.carbs || 0,
+    fatG: serverData?.totals?.fat || 0,
+    meals: Object.values(groupedMealsMap),
+  };
+};
 
 export const NutritionScreen = () => {
   const navigation = useNavigation<any>();
-  const { dailyLog, selectedDate } = useSelector((state: RootState) => state.nutrition);
+  const dispatch = useDispatch();
+  const { token } = useAuth();
+  const { dailyLog, selectedDate, onboardingComplete, dietPlan, userProfile } = useSelector(
+    (state: RootState) => state.nutrition
+  );
 
-  const handleLogMeal = (mealType?: string) => {
-    navigation.navigate('LogMeal', { defaultMeal: mealType });
+  const [isReady, setIsReady] = useState(false);
+  const [loadingMeals, setLoadingMeals] = useState(false);
+
+  // Load nutrition configurations from server or AsyncStorage
+  useEffect(() => {
+    const loadConfig = async () => {
+      let loadedFromServer = false;
+      try {
+        if (token) {
+          const serverConfig = await onboardingService.getNutritionConfig(token);
+          if (serverConfig && serverConfig.onboardingComplete) {
+            dispatch(
+              setNutritionOnboardingState({
+                onboardingComplete: true,
+                userProfile: serverConfig.userProfile || null,
+                dietPlan: serverConfig.dietPlan || null,
+              })
+            );
+            await AsyncStorage.setItem(NUTRITION_CONFIG_KEY, JSON.stringify(serverConfig));
+            loadedFromServer = true;
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to load nutrition configuration from server, falling back to local storage:', err);
+      }
+
+      if (!loadedFromServer) {
+        try {
+          const raw = await AsyncStorage.getItem(NUTRITION_CONFIG_KEY);
+          if (raw) {
+            const config = JSON.parse(raw);
+            dispatch(
+              setNutritionOnboardingState({
+                onboardingComplete: config.onboardingComplete || false,
+                userProfile: config.userProfile || null,
+                dietPlan: config.dietPlan || null,
+              })
+            );
+          }
+        } catch (e) {
+          console.error('Failed to load local nutrition configuration', e);
+        }
+      }
+      setIsReady(true);
+    };
+    loadConfig();
+  }, [dispatch, token]);
+
+  const fetchMeals = async () => {
+    if (!token) return;
+    setLoadingMeals(true);
+    try {
+      const serverLog = await mealsService.fetchMealsForDate(selectedDate, token);
+      const goalCalories = dietPlan?.dailyCalorieGoal || 2500;
+      const mapped = mapServerLogToDailyNutrition(serverLog, goalCalories);
+      dispatch(setDailyLog(mapped));
+    } catch (err) {
+      console.error('Error fetching meals:', err);
+    } finally {
+      setLoadingMeals(false);
+    }
   };
 
+  // Sync meals from server whenever date or token changes
+  useEffect(() => {
+    fetchMeals();
+  }, [selectedDate, token, dietPlan?.dailyCalorieGoal]);
+
+  const handleLogMeal = (mealType?: string) => {
+    navigation.navigate('LogMeal', { defaultMeal: mealType, onLogComplete: fetchMeals });
+  };
+
+  const handleDeleteFood = async (mealId: string) => {
+    if (!token) return;
+    
+    Alert.alert(
+      "Delete Meal Log",
+      "Are you sure you want to remove this logged food item?",
+      [
+        { text: "Cancel", style: "cancel" },
+        { 
+          text: "Delete", 
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await mealsService.deleteMeal(mealId, token);
+              fetchMeals(); // Refresh the list
+            } catch (err: any) {
+              Alert.alert("Error", err.message || "Failed to remove food log.");
+            }
+          }
+        }
+      ]
+    );
+  };
+
+  if (!isReady) {
+    return (
+      <SafeAreaView style={styles.center}>
+        <ActivityIndicator color={Colors.primary} size="large" />
+      </SafeAreaView>
+    );
+  }
+
+  // Gate with onboarding if not complete
+  if (!onboardingComplete) {
+    return (
+      <NutritionOnboardingFlow
+        onComplete={() => {
+          // Re-trigger/dispatch has already updated Redux state inside the component
+        }}
+      />
+    );
+  }
+
   const todayCalories = dailyLog?.totalCalories || 0;
-  const goalCalories = dailyLog?.goalCalories || 2500;
+  const goalCalories = dietPlan?.dailyCalorieGoal || dailyLog?.goalCalories || 2500;
+  const goalProtein = dietPlan?.proteinGoal || 200;
+  const goalCarbs = dietPlan?.carbsGoal || 250;
+  const goalFat = dietPlan?.fatGoal || 70;
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         {/* Header Content */}
         <View style={styles.header}>
-          <Text style={styles.greeting}>Welcome Back, User</Text>
+          <View>
+            <Text style={styles.greeting}>Welcome Back, User</Text>
+            {userProfile && (
+              <Text style={styles.subtitle}>
+                Target: {userProfile.goal === 'lose' ? 'Lose Weight (-500 kcal)' : userProfile.goal === 'gain' ? 'Gain Muscle (+350 kcal)' : 'Maintain Weight'}
+              </Text>
+            )}
+          </View>
+          <TouchableOpacity
+            style={styles.settingsButton}
+            onPress={() => navigation.navigate('DietPlan')}
+          >
+            <MaterialCommunityIcons name="cog-outline" size={24} color={Colors.textSecondary} />
+          </TouchableOpacity>
         </View>
 
         <DateSelector date={selectedDate} />
@@ -46,26 +231,26 @@ export const NutritionScreen = () => {
               <MacroProgressBar
                 label="PROTEIN"
                 consumed={dailyLog?.proteinG || 0}
-                goal={200}
+                goal={goalProtein}
                 color={Colors.tertiary}
-                statusLabel="High"
-
+                statusLabel={userProfile ? `${userProfile.weight * 2}g Rec.` : 'High'}
               />
               <MacroProgressBar
                 label="CARBS"
                 consumed={dailyLog?.carbsG || 0}
-                goal={250}
+                goal={goalCarbs}
                 color={Colors.primary}
                 statusLabel="Moderate"
               />
               <MacroProgressBar
                 label="FAT"
                 consumed={dailyLog?.fatG || 0}
-                goal={70}
-                color={Colors.secondary || Colors.warning}
+                goal={goalFat}
+                color={Colors.secondary}
                 statusLabel="Low"
               />
             </View>
+
           </View>
         </View>
 
@@ -76,13 +261,18 @@ export const NutritionScreen = () => {
 
         {/* Meal Log List */}
         <Text style={styles.sectionTitle}>Meal Log</Text>
-        {dailyLog?.meals.map(meal => (
-          <MealSection
-            key={meal.id}
-            meal={meal}
-            onAddPress={() => handleLogMeal(meal.type)}
-          />
-        ))}
+        {loadingMeals ? (
+          <ActivityIndicator color={Colors.primary} size="large" style={{ marginVertical: 30 }} />
+        ) : (
+          dailyLog?.meals.map(meal => (
+            <MealSection
+              key={meal.id}
+              meal={meal}
+              onAddPress={() => handleLogMeal(meal.type)}
+              onDeleteFood={handleDeleteFood}
+            />
+          ))
+        )}
 
         <TouchableOpacity
           style={styles.managePlanButton}
@@ -102,6 +292,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: Colors.background,
+  },
   container: {
     padding: 16,
     paddingBottom: 100,
@@ -110,12 +306,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 16,
   },
   greeting: {
     color: Colors.textPrimary,
-    fontSize: 18,
-    fontWeight: '700',
+    fontSize: 20,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+  },
+  subtitle: {
+    color: Colors.textSecondary,
+    fontSize: 13,
+    fontWeight: '500',
+    marginTop: 2,
+  },
+  settingsButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.surface,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   summaryCard: {
     backgroundColor: Colors.surface,
@@ -138,23 +351,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 32,
+    gap: 20,
   },
   donutContainer: {
-    flex: 1,
+    flex: 1.1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   macrosContainer: {
-    flex: 1,
+    flex: 1.2,
     gap: 16,
   },
   logButton: {
-    backgroundColor: 'transparent',
-    borderColor: Colors.primary,
+    backgroundColor: Colors.primary + '18',
+    borderColor: Colors.primary + '44',
     borderWidth: 1,
     paddingVertical: 16,
-    borderRadius: 8,
+    borderRadius: 12,
     alignItems: 'center',
     marginBottom: 24,
   },
@@ -162,7 +375,7 @@ const styles = StyleSheet.create({
     color: Colors.primary,
     fontSize: 14,
     fontWeight: '700',
-    letterSpacing: 2,
+    letterSpacing: 1.5,
   },
   sectionTitle: {
     color: Colors.textPrimary,
@@ -175,17 +388,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 16,
-    backgroundColor: Colors.surfaceAlt,
-    borderRadius: 8,
+    backgroundColor: Colors.surface,
+    borderRadius: 12,
     marginTop: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   managePlanText: {
     color: Colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '600',
   },
   managePlanIcon: {
-    color: Colors.textSecondary,
-    fontSize: 20,
+    color: Colors.primary,
+    fontSize: 18,
+    fontWeight: '700',
   },
 });
+

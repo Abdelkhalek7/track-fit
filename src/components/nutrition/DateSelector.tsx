@@ -1,24 +1,59 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { useDispatch } from 'react-redux';
 import { Colors } from '../../constants/colors';
+import { setSelectedDate } from '../../store/slices/nutritionSlice';
 
 interface DateSelectorProps {
-  date: string; // ISO date string
+  date: string; // YYYY-MM-DD
 }
 
 export const DateSelector = ({ date }: DateSelectorProps) => {
+  const dispatch = useDispatch();
+
+  const getLabel = () => {
+    const today = new Date().toISOString().split('T')[0];
+    
+    const prev = new Date();
+    prev.setDate(prev.getDate() - 1);
+    const yesterday = prev.toISOString().split('T')[0];
+
+    const next = new Date();
+    next.setDate(next.getDate() + 1);
+    const tomorrow = next.toISOString().split('T')[0];
+
+    if (date === today) return 'TODAY';
+    if (date === yesterday) return 'YESTERDAY';
+    if (date === tomorrow) return 'TOMORROW';
+    return 'DATE';
+  };
+
+  const handlePrevDay = () => {
+    const d = new Date(date);
+    d.setDate(d.getDate() - 1);
+    const dateStr = d.toISOString().split('T')[0];
+    dispatch(setSelectedDate(dateStr));
+  };
+
+  const handleNextDay = () => {
+    const d = new Date(date);
+    d.setDate(d.getDate() + 1);
+    const dateStr = d.toISOString().split('T')[0];
+    dispatch(setSelectedDate(dateStr));
+  };
+
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.navButton}>
+      <TouchableOpacity style={styles.navButton} onPress={handlePrevDay}>
         <Text style={styles.navIcon}>‹</Text>
       </TouchableOpacity>
 
       <View style={styles.centerCol}>
-        <Text style={styles.todayText}>TODAY</Text>
+        <Text style={styles.todayText}>{getLabel()}</Text>
         <Text style={styles.dateText}>{new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</Text>
       </View>
 
-      <TouchableOpacity style={styles.navButton}>
+      <TouchableOpacity style={styles.navButton} onPress={handleNextDay}>
         <Text style={styles.navIcon}>›</Text>
       </TouchableOpacity>
     </View>

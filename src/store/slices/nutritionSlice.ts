@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { DailyNutrition, DietPlan, FoodItem, FoodSearchResult } from '../../types/nutrition.types';
+import { DailyNutrition, DietPlan, FoodItem, FoodSearchResult, NutritionUserProfile } from '../../types/nutrition.types';
 
 export interface NutritionState {
   selectedDate: string;
@@ -9,39 +9,15 @@ export interface NutritionState {
   searchResults: FoodSearchResult[];
   isSearching: boolean;
   dietPlan: DietPlan | null;
+  onboardingComplete: boolean;
+  userProfile: NutritionUserProfile | null;
 }
 
 const mockDate = new Date().toISOString().split('T')[0];
 
 const initialState: NutritionState = {
   selectedDate: mockDate,
-  dailyLog: {
-    date: mockDate,
-    totalCalories: 1850,
-    goalCalories: 2500,
-    proteinG: 140,
-    carbsG: 220,
-    fatG: 60,
-    meals: [
-      {
-        id: '1',
-        type: 'Breakfast',
-        time: '7:40 AM',
-        items: [
-          { id: 'f1', name: 'Scrambled Eggs', quantity: 3, unit: 'eggs', calories: 270, proteinG: 25, carbsG: 1, fatG: 19 },
-          { id: 'f2', name: 'Toast', quantity: 2, unit: 'slices', calories: 150, proteinG: 4, carbsG: 26, fatG: 2 },
-        ]
-      },
-      {
-        id: '2',
-        type: 'Lunch',
-        time: '12:15 PM',
-        items: [
-          { id: 'f3', name: 'Grilled Chicken', quantity: 180, unit: 'g', calories: 350, proteinG: 47, carbsG: 5, fatG: 16 }
-        ]
-      }
-    ],
-  },
+  dailyLog: null,
   isLoading: false,
   error: null,
   searchResults: [],
@@ -52,6 +28,8 @@ const initialState: NutritionState = {
     carbsGoal: 250,
     fatGoal: 70,
   },
+  onboardingComplete: false,
+  userProfile: null,
 };
 
 const nutritionSlice = createSlice({
@@ -63,6 +41,9 @@ const nutritionSlice = createSlice({
     },
     setSearchResults: (state, action: PayloadAction<FoodSearchResult[]>) => {
       state.searchResults = action.payload;
+    },
+    setDailyLog: (state, action: PayloadAction<DailyNutrition | null>) => {
+      state.dailyLog = action.payload;
     },
     addFoodToMeal: (state, action: PayloadAction<{ mealId: string; food: FoodItem }>) => {
       if (state.dailyLog) {
@@ -79,9 +60,49 @@ const nutritionSlice = createSlice({
     },
     updateDietPlan: (state, action: PayloadAction<DietPlan>) => {
       state.dietPlan = action.payload;
-    }
+      if (state.dailyLog) {
+        state.dailyLog.goalCalories = action.payload.dailyCalorieGoal;
+      }
+    },
+    completeOnboarding: (state, action: PayloadAction<{ userProfile: NutritionUserProfile; dietPlan: DietPlan }>) => {
+      state.onboardingComplete = true;
+      state.userProfile = action.payload.userProfile;
+      state.dietPlan = action.payload.dietPlan;
+      if (state.dailyLog) {
+        state.dailyLog.goalCalories = action.payload.dietPlan.dailyCalorieGoal;
+      }
+    },
+    resetOnboarding: (state) => {
+      state.onboardingComplete = false;
+      state.userProfile = null;
+      state.dietPlan = {
+        dailyCalorieGoal: 2500,
+        proteinGoal: 200,
+        carbsGoal: 250,
+        fatGoal: 70,
+      };
+    },
+    setNutritionOnboardingState: (state, action: PayloadAction<{ onboardingComplete: boolean; userProfile: NutritionUserProfile | null; dietPlan: DietPlan | null }>) => {
+      state.onboardingComplete = action.payload.onboardingComplete;
+      state.userProfile = action.payload.userProfile;
+      if (action.payload.dietPlan) {
+        state.dietPlan = action.payload.dietPlan;
+        if (state.dailyLog) {
+          state.dailyLog.goalCalories = action.payload.dietPlan.dailyCalorieGoal;
+        }
+      }
+    },
   },
 });
 
-export const { setSelectedDate, setSearchResults, addFoodToMeal, updateDietPlan } = nutritionSlice.actions;
+export const {
+  setSelectedDate,
+  setSearchResults,
+  setDailyLog,
+  addFoodToMeal,
+  updateDietPlan,
+  completeOnboarding,
+  resetOnboarding,
+  setNutritionOnboardingState,
+} = nutritionSlice.actions;
 export default nutritionSlice.reducer;

@@ -1,9 +1,10 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { API_URL } from '../../config';
 
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: fetchBaseQuery({
-    baseUrl: 'https://api.fitsense.com/v1',
+    baseUrl: API_URL,
     prepareHeaders: (headers, { getState }) => {
       // Assuming token is in auth slice
       const token = (getState() as any).auth.token;
@@ -15,3 +16,4 @@ export const baseApi = createApi({
   }),
   endpoints: () => ({}),
 });
+

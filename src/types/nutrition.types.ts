@@ -45,3 +45,15 @@ export interface DietPlan {
   carbsGoal: number;
   fatGoal: number;
 }
+
+export interface NutritionUserProfile {
+  gender: 'male' | 'female';
+  age: number;
+  weight: number; // in kg
+  height: number; // in cm
+  activityLevel: 'sedentary' | 'lightly_active' | 'moderately_active' | 'very_active' | 'extra_active';
+  goal: 'lose' | 'maintain' | 'gain';
+  bmr: number;
+  tdee: number;
+}
+

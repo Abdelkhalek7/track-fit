@@ -9,6 +9,8 @@ import {
   PersistedUserConfig,
 } from "../types/splitOnboarding.types";
 import { PRESET_SPLITS } from "../constants/presetSplits";
+import { store } from "../../../../store";
+import { onboardingService } from "../../../../services/onboarding.service";
 
 const DRAFT_STORAGE_KEY = "@fit_app/split_onboarding_draft";
 const USER_CONFIG_KEY = "@fit_app/user_split";
@@ -60,10 +62,50 @@ export const useSplitOnboardingStore = create<SplitOnboardingState>(
     hydrate: async () => {
       try {
         const storedDraftStr = await AsyncStorage.getItem(DRAFT_STORAGE_KEY);
+        let storedDraft: SplitOnboardingDraft | null = null;
         if (storedDraftStr) {
-          const storedDraft = JSON.parse(
-            storedDraftStr,
-          ) as SplitOnboardingDraft;
+          storedDraft = JSON.parse(storedDraftStr) as SplitOnboardingDraft;
+        }
+
+        const token = store.getState().auth.token;
+
+        // Try getting draft from server if authenticated
+        if (token) {
+          try {
+            const serverDraftRes = await onboardingService.getWorkoutDraft(token);
+            if (serverDraftRes && serverDraftRes.draft) {
+              const serverDraft = serverDraftRes.draft as SplitOnboardingDraft;
+              // Sync local with server if server draft has newer state
+              if (!storedDraft || new Date(serverDraft.lastSavedAt) > new Date(storedDraft.lastSavedAt)) {
+                storedDraft = serverDraft;
+                await AsyncStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(serverDraft));
+              }
+            }
+          } catch (serverErr) {
+            console.warn("Failed to retrieve workout draft from server, using local draft:", serverErr);
+          }
+        }
+
+        // Try getting completed configuration from server if authenticated
+        if (token) {
+          try {
+            const serverConfig = await onboardingService.getWorkoutConfig(token);
+            if (serverConfig && serverConfig.splitOnboardingComplete) {
+              // Write server config locally to sync
+              const localConfig: PersistedUserConfig = {
+                splitOnboardingComplete: serverConfig.splitOnboardingComplete,
+                activeSplitId: serverConfig.activeSplitId,
+                splits: serverConfig.splits || [],
+                customExercises: serverConfig.customExercises || [],
+              };
+              await AsyncStorage.setItem(USER_CONFIG_KEY, JSON.stringify(localConfig));
+            }
+          } catch (serverErr) {
+            console.warn("Failed to retrieve complete workout config from server:", serverErr);
+          }
+        }
+
+        if (storedDraft) {
           if (storedDraft.version === defaultDraft.version) {
             set({
               draft: storedDraft,
@@ -239,6 +281,16 @@ export const useSplitOnboardingStore = create<SplitOnboardingState>(
       set({ isSaving: true });
       try {
         await AsyncStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+
+        // Sync draft to server if logged in
+        const token = store.getState().auth.token;
+        if (token) {
+          try {
+            await onboardingService.saveWorkoutDraft(token, draft);
+          } catch (syncErr) {
+            console.warn("Failed to sync workout onboarding draft to server:", syncErr);
+          }
+        }
       } catch (e) {
         console.error("Failed to save draft", e);
       } finally {
@@ -281,6 +333,16 @@ export const useSplitOnboardingStore = create<SplitOnboardingState>(
 
         await AsyncStorage.setItem(USER_CONFIG_KEY, JSON.stringify(userConfig));
         await AsyncStorage.removeItem(DRAFT_STORAGE_KEY);
+
+        // Sync completed config to server if logged in
+        const token = store.getState().auth.token;
+        if (token) {
+          try {
+            await onboardingService.saveWorkoutConfig(token, userConfig);
+          } catch (syncErr) {
+            console.warn("Failed to sync completed workout configuration to server:", syncErr);
+          }
+        }
 
         set({ draft: defaultDraft, currentStep: 0 });
       } catch (e) {

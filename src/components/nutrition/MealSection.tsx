@@ -7,9 +7,10 @@ import { FoodItemRow } from './FoodItemRow';
 interface MealSectionProps {
   meal: Meal;
   onAddPress: () => void;
+  onDeleteFood?: (foodId: string) => void;
 }
 
-export const MealSection = ({ meal, onAddPress }: MealSectionProps) => {
+export const MealSection = ({ meal, onAddPress, onDeleteFood }: MealSectionProps) => {
   const mealCalories = meal.items.reduce((sum, item) => sum + item.calories, 0);
 
   return (
@@ -20,7 +21,11 @@ export const MealSection = ({ meal, onAddPress }: MealSectionProps) => {
       </View>
       <View style={styles.itemsContainer}>
         {meal.items.map((item, index) => (
-          <FoodItemRow key={`${item.id}-${index}`} item={item} />
+          <FoodItemRow 
+            key={`${item.id}-${index}`} 
+            item={item} 
+            onDelete={onDeleteFood ? () => onDeleteFood(item.id) : undefined}
+          />
         ))}
       </View>
       <TouchableOpacity style={styles.addButton} onPress={onAddPress}>
