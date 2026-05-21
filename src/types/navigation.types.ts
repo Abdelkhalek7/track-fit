@@ -2,13 +2,10 @@ export type MainStackParamList = {
   Tabs: undefined;
   LogMeal: { defaultMeal?: string };
   DietPlan: undefined;
-  ExerciseSelector: undefined;
   PostDetail: { postId: string };
   CreatePost: undefined;
   UserProfile: { userId: string };
   ExerciseProgress: { exerciseId: string };
-  // Workout
-  WorkoutStack: undefined;
 };
 
 export type AuthStackParamList = {

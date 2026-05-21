@@ -4,9 +4,6 @@ import { TabNavigator } from "./TabNavigator";
 // Nutrition Screens
 import { LogMealScreen } from "../screens/nutrition/LogMealScreen";
 import { DietPlanScreen } from "../screens/nutrition/DietPlanScreen";
-// Workout Screens
-import { ExerciseSelectorScreen } from "../screens/workout/ExerciseSelectorScreen";
-import { WorkoutNavigator } from "./WorkoutNavigator";
 // Community Screens
 import { PostDetailScreen } from "../screens/community/PostDetailScreen";
 import { CreatePostScreen } from "../screens/community/CreatePostScreen";
@@ -28,13 +25,6 @@ export const MainNavigator = () => {
       {/* Nutrition Stack extensions */}
       <Stack.Screen name="LogMeal" component={LogMealScreen} />
       <Stack.Screen name="DietPlan" component={DietPlanScreen} />
-
-      {/* Workout Stack extensions */}
-      <Stack.Screen
-        name="ExerciseSelector"
-        component={ExerciseSelectorScreen}
-      />
-      <Stack.Screen name="WorkoutStack" component={WorkoutNavigator} />
 
       {/* Community Stack extensions */}
       <Stack.Screen name="PostDetail" component={PostDetailScreen} />

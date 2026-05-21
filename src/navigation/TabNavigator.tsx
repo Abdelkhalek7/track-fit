@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { WorkoutScreen } from '../screens/workout/WorkoutScreen';
+import { WorkoutTabNavigator } from './WorkoutTabNavigator';
 import { NutritionScreen } from '../screens/nutrition/NutritionScreen';
 import { CommunityScreen } from '../screens/community/CommunityScreen';
 import { AIAssistantScreen } from '../screens/ai/AIAssistantScreen';
@@ -38,7 +38,7 @@ export const TabNavigator = () => {
     >
       <Tab.Screen
         name="Workout"
-        component={WorkoutScreen}
+        component={WorkoutTabNavigator}
         options={{
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="dumbbell" size={size} color={color} />

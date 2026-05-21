@@ -33,8 +33,8 @@ export const SplitGateScreen: React.FC<SplitGateScreenProps> = ({ onStart, onSki
       </View>
 
       <View style={styles.footer}>
-        <TouchableOpacity 
-          style={styles.primaryButton} 
+        <TouchableOpacity
+          style={styles.primaryButton}
           onPress={onStart}
           accessibilityRole="button"
           accessibilityLabel={hasDraft ? "Continue your split setup" : "Start your split setup"}
@@ -43,14 +43,7 @@ export const SplitGateScreen: React.FC<SplitGateScreenProps> = ({ onStart, onSki
              {hasDraft ? 'Continue Setup' : 'Get Started'}
           </AppText>
         </TouchableOpacity>
-        <TouchableOpacity 
-          style={styles.secondaryButton} 
-          onPress={onSkip}
-          accessibilityRole="button"
-          accessibilityLabel="Skip setup for now"
-        >
-          <AppText style={styles.secondaryButtonText}>Skip for now</AppText>
-        </TouchableOpacity>
+        {/* skip button removed as requested */}
         {hasDraft && (
             <AppText style={styles.draftBadge}>You were on Step {draft.currentStep} of 4</AppText>
         )}

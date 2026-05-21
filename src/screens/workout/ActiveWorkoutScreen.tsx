@@ -35,7 +35,7 @@ export const ActiveWorkoutScreen = ({ navigation }: any) => {
 
   useEffect(() => {
     if (!session) {
-      navigation.replace("DailyDashboard");
+      navigation.replace('ExerciseList');
     }
   }, [session, navigation]);
 
@@ -56,7 +56,7 @@ export const ActiveWorkoutScreen = ({ navigation }: any) => {
             onPress: () => {
                // We should probably have a discard action, but for now finish is fine if we handle 0 sets in summary
                dispatch(finishWorkout());
-               navigation.navigate("DailyDashboard");
+               navigation.navigate("ExerciseList");
             }
           },
         ]
@@ -75,7 +75,7 @@ export const ActiveWorkoutScreen = ({ navigation }: any) => {
           onPress: () => {
             setIsActive(false);
             dispatch(finishWorkout());
-            navigation.navigate("WorkoutSummary");
+            navigation.navigate('WorkoutSummary');
           },
         },
       ],

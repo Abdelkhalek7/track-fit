@@ -39,7 +39,7 @@ export const WorkoutSummaryScreen = ({ navigation }: any) => {
     return (
       <View style={styles.emptyContainer}>
         <Text style={styles.title}>No data found</Text>
-        <TouchableOpacity style={styles.homeBtn} onPress={() => navigation.navigate('DailyDashboard')}>
+        <TouchableOpacity style={styles.homeBtn} onPress={() => navigation.popToTop()}>
           <Text style={styles.homeText}>Back to Dashboard</Text>
         </TouchableOpacity>
       </View>
@@ -108,7 +108,7 @@ export const WorkoutSummaryScreen = ({ navigation }: any) => {
         <View style={styles.footer}>
            <TouchableOpacity 
             style={styles.homeBtn}
-            onPress={() => navigation.navigate('DailyDashboard')}
+            onPress={() => navigation.popToTop()}
           >
             <LinearGradient
               colors={['#4d8eff', '#3b7de5']}
