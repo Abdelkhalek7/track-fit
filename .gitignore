@@ -42,3 +42,5 @@ app-example
 /ios
 /android
 /stitch_fitsense_ai_performance_tracker
+.env
+.gitignore
