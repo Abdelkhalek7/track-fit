@@ -21,10 +21,18 @@ export const LogMealScreen = () => {
     ? defaultMeal.charAt(0).toUpperCase() + defaultMeal.slice(1).toLowerCase()
     : 'Breakfast';
 
-  const [mealType, setMealType] = useState<'Breakfast' | 'Lunch' | 'Dinner' | 'Snacks'>(initialMealType as any);
+  // State Management
+  const [mealType, setMealType] = useState<string>(initialMealType);
+  const [customMealTypes, setCustomMealTypes] = useState<string[]>([]);
+  const [showCustomMealInput, setShowCustomMealInput] = useState(false);
+  const [newMealTypeName, setNewMealTypeName] = useState('');
+
   const [search, setSearch] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+
+  // Log Cart staging queue
+  const [stagedItems, setStagedItems] = useState<any[]>([]);
 
   // Selected standard food state
   const [selectedFood, setSelectedFood] = useState<any | null>(null);
@@ -41,6 +49,23 @@ export const LogMealScreen = () => {
   const [customWeight, setCustomWeight] = useState('100');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Initialize and handle dynamic defaultMeal routing parameters
+  useEffect(() => {
+    if (defaultMeal) {
+      const lower = defaultMeal.toLowerCase();
+      if (lower === 'other') {
+        setShowCustomMealInput(true);
+      } else if (!['breakfast', 'lunch', 'dinner', 'snacks'].includes(lower)) {
+        const pretty = defaultMeal.charAt(0).toUpperCase() + defaultMeal.slice(1);
+        setCustomMealTypes([pretty]);
+        setMealType(pretty);
+      } else {
+        const pretty = defaultMeal.charAt(0).toUpperCase() + defaultMeal.slice(1).toLowerCase();
+        setMealType(pretty);
+      }
+    }
+  }, [defaultMeal]);
 
   // Real-time search debouncing
   useEffect(() => {
@@ -71,8 +96,15 @@ export const LogMealScreen = () => {
     setShowCustomForm(false);
   };
 
-  const handleLogStandardFood = async () => {
-    if (!token || !selectedFood) return;
+  // Helper for dynamic nutrient calculation
+  const calculateNutrient = (baseValue: number) => {
+    const numericWeight = parseFloat(weight) || 0;
+    return Math.round((baseValue * numericWeight / 100) * 10) / 10;
+  };
+
+  // Stage a standard food item into the log cart
+  const handleStageStandardFood = () => {
+    if (!selectedFood) return;
 
     const numericWeight = parseFloat(weight);
     if (isNaN(numericWeight) || numericWeight <= 0) {
@@ -80,28 +112,37 @@ export const LogMealScreen = () => {
       return;
     }
 
-    setIsSubmitting(true);
-    try {
-      await mealsService.logMeal({
-        foodId: selectedFood._id,
-        weight: numericWeight,
-        mealType: mealType.toLowerCase(),
-        date: selectedDate
-      }, token);
+    const scaledCalories = calculateNutrient(selectedFood.calories);
+    const scaledProtein = calculateNutrient(selectedFood.protein);
+    const scaledCarbs = calculateNutrient(selectedFood.carbs);
+    const scaledFat = calculateNutrient(selectedFood.fat);
+    const scaledFiber = calculateNutrient(selectedFood.fiber || 0);
 
-      if (route.params?.onLogComplete) {
-        route.params.onLogComplete();
-      }
-      navigation.goBack();
-    } catch (err: any) {
-      Alert.alert('Logging Failed', err.message || 'An error occurred while logging the meal.');
-    } finally {
-      setIsSubmitting(false);
-    }
+    const newStagedItem = {
+      id: Math.random().toString(36).substring(2, 9),
+      foodId: selectedFood._id,
+      name: selectedFood.name_en || selectedFood.name_ar || 'Unknown Food',
+      name_en: selectedFood.name_en || '',
+      name_ar: selectedFood.name_ar || '',
+      weight: numericWeight,
+      calories: scaledCalories,
+      protein: scaledProtein,
+      carbs: scaledCarbs,
+      fat: scaledFat,
+      fiber: scaledFiber,
+      isCustom: false
+    };
+
+    setStagedItems(prev => [newStagedItem, ...prev]);
+    
+    // Clear item selection and search inputs
+    setSelectedFood(null);
+    setSearch('');
+    setSearchResults([]);
   };
 
-  const handleLogCustomFood = async () => {
-    if (!token) return;
+  // Stage a manual custom food entry into the log cart
+  const handleStageCustomFood = () => {
     if (!customName.trim()) {
       Alert.alert('Required Field', 'Please enter a name for the custom food.');
       return;
@@ -113,18 +154,63 @@ export const LogMealScreen = () => {
       return;
     }
 
+    const newStagedItem = {
+      id: Math.random().toString(36).substring(2, 9),
+      foodId: undefined,
+      name: customName.trim(),
+      name_en: customName.trim(),
+      name_ar: customName.trim(),
+      weight: numericWeight,
+      calories: parseFloat(customCalories) || 0,
+      protein: parseFloat(customProtein) || 0,
+      carbs: parseFloat(customCarbs) || 0,
+      fat: parseFloat(customFat) || 0,
+      fiber: parseFloat(customFiber) || 0,
+      isCustom: true
+    };
+
+    setStagedItems(prev => [newStagedItem, ...prev]);
+
+    // Clear form inputs
+    setCustomName('');
+    setCustomCalories('');
+    setCustomProtein('');
+    setCustomCarbs('');
+    setCustomFat('');
+    setCustomFiber('');
+    setCustomWeight('100');
+    setShowCustomForm(false);
+  };
+
+  // Submits the staged cart using the bulk log API route
+  const handleLogBatch = async () => {
+    if (!token || stagedItems.length === 0) return;
+
     setIsSubmitting(true);
     try {
-      await mealsService.logMeal({
-        name: customName.trim(),
-        weight: numericWeight,
+      const apiItems = stagedItems.map(item => {
+        if (item.isCustom) {
+          return {
+            name: item.name,
+            weight: item.weight,
+            calories: item.calories,
+            protein: item.protein,
+            carbs: item.carbs,
+            fat: item.fat,
+            fiber: item.fiber
+          };
+        } else {
+          return {
+            foodId: item.foodId,
+            weight: item.weight
+          };
+        }
+      });
+
+      await mealsService.logMealBatch({
         mealType: mealType.toLowerCase(),
         date: selectedDate,
-        calories: parseFloat(customCalories) || 0,
-        protein: parseFloat(customProtein) || 0,
-        carbs: parseFloat(customCarbs) || 0,
-        fat: parseFloat(customFat) || 0,
-        fiber: parseFloat(customFiber) || 0
+        items: apiItems
       }, token);
 
       if (route.params?.onLogComplete) {
@@ -132,17 +218,29 @@ export const LogMealScreen = () => {
       }
       navigation.goBack();
     } catch (err: any) {
-      Alert.alert('Logging Failed', err.message || 'An error occurred while saving custom food.');
+      Alert.alert('Logging Failed', err.message || 'An error occurred while logging the meal batch.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Helper for dynamic nutrient calculation
-  const calculateNutrient = (baseValue: number) => {
-    const numericWeight = parseFloat(weight) || 0;
-    return Math.round((baseValue * numericWeight / 100) * 10) / 10;
-  };
+  // Calculate live aggregate sums for current staging cart
+  const totalMacros = stagedItems.reduce((acc, curr) => {
+    acc.calories += curr.calories;
+    acc.protein += curr.protein;
+    acc.carbs += curr.carbs;
+    acc.fat += curr.fat;
+    acc.fiber += curr.fiber;
+    return acc;
+  }, { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 });
+
+  totalMacros.calories = Math.round(totalMacros.calories * 10) / 10;
+  totalMacros.protein = Math.round(totalMacros.protein * 10) / 10;
+  totalMacros.carbs = Math.round(totalMacros.carbs * 10) / 10;
+  totalMacros.fat = Math.round(totalMacros.fat * 10) / 10;
+
+  const coreTabs = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
+  const allTabs = [...coreTabs, ...customMealTypes];
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -160,24 +258,85 @@ export const LogMealScreen = () => {
             <View style={{ width: 60 }} />
           </View>
 
-          {/* Meal Type Selection Selector */}
+          {/* Meal Type Selection Tabs */}
           <View style={styles.mealTypesRow}>
-            {(['Breakfast', 'Lunch', 'Dinner', 'Snacks'] as const).map((type) => (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.mealTypesScroll}>
+              {allTabs.map((type) => (
+                <TouchableOpacity
+                  key={type}
+                  style={[styles.mealTypeTab, mealType === type && styles.mealTypeTabActive]}
+                  onPress={() => {
+                    setMealType(type);
+                    setShowCustomMealInput(false);
+                  }}
+                >
+                  <Text style={[styles.mealTypeTabText, mealType === type && styles.mealTypeTabTextActive]}>
+                    {type}
+                  </Text>
+                </TouchableOpacity>
+              ))}
               <TouchableOpacity
-                key={type}
-                style={[styles.mealTypeTab, mealType === type && styles.mealTypeTabActive]}
-                onPress={() => setMealType(type)}
+                style={[styles.mealTypeTab, showCustomMealInput && styles.mealTypeTabActive]}
+                onPress={() => setShowCustomMealInput(true)}
               >
-                <Text style={[styles.mealTypeTabText, mealType === type && styles.mealTypeTabTextActive]}>
-                  {type}
+                <Text style={[styles.mealTypeTabText, showCustomMealInput && styles.mealTypeTabTextActive, { color: Colors.primary }]}>
+                  + Custom
                 </Text>
               </TouchableOpacity>
-            ))}
+            </ScrollView>
           </View>
         </View>
 
         <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled">
           
+          {/* Custom Meal Category Entry Card */}
+          {showCustomMealInput && (
+            <View style={styles.customMealInputCard}>
+              <Text style={styles.customMealInputLabel}>Custom Meal Category Name</Text>
+              <View style={styles.customMealInputRow}>
+                <TextInput
+                  style={styles.customMealInput}
+                  placeholder="e.g. Pre-Workout, Snack 2..."
+                  placeholderTextColor={Colors.textMuted}
+                  value={newMealTypeName}
+                  onChangeText={setNewMealTypeName}
+                  autoFocus={true}
+                />
+                <TouchableOpacity
+                  style={styles.customMealConfirmBtn}
+                  onPress={() => {
+                    const name = newMealTypeName.trim();
+                    if (!name) {
+                      Alert.alert('Required', 'Please enter a meal name.');
+                      return;
+                    }
+                    const pretty = name.charAt(0).toUpperCase() + name.slice(1);
+                    if (!customMealTypes.includes(pretty)) {
+                      setCustomMealTypes(prev => [...prev, pretty]);
+                    }
+                    setMealType(pretty);
+                    setShowCustomMealInput(false);
+                    setNewMealTypeName('');
+                  }}
+                >
+                  <Text style={styles.customMealConfirmBtnText}>Apply</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.customMealCancelBtn}
+                  onPress={() => {
+                    setShowCustomMealInput(false);
+                    setNewMealTypeName('');
+                    if (!customMealTypes.includes(mealType)) {
+                      setMealType('Breakfast');
+                    }
+                  }}
+                >
+                  <MaterialCommunityIcons name="close" size={20} color={Colors.textSecondary} />
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
+
           {/* Portion Log Calculator Card */}
           {selectedFood && (
             <View style={styles.calculatorCard}>
@@ -227,14 +386,9 @@ export const LogMealScreen = () => {
 
               <TouchableOpacity 
                 style={styles.primaryActionBtn} 
-                onPress={handleLogStandardFood}
-                disabled={isSubmitting}
+                onPress={handleStageStandardFood}
               >
-                {isSubmitting ? (
-                  <ActivityIndicator color={Colors.onPrimary} />
-                ) : (
-                  <Text style={styles.primaryActionBtnText}>LOG THIS FOOD</Text>
-                )}
+                <Text style={styles.primaryActionBtnText}>+ ADD TO LOG CART</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -407,21 +561,100 @@ export const LogMealScreen = () => {
 
                   <TouchableOpacity 
                     style={styles.primaryActionBtn} 
-                    onPress={handleLogCustomFood}
-                    disabled={isSubmitting}
+                    onPress={handleStageCustomFood}
                   >
-                    {isSubmitting ? (
-                      <ActivityIndicator color={Colors.onPrimary} />
-                    ) : (
-                      <Text style={styles.primaryActionBtnText}>LOG CUSTOM FOOD</Text>
-                    )}
+                    <Text style={styles.primaryActionBtnText}>+ ADD TO LOG CART</Text>
                   </TouchableOpacity>
                 </View>
               )}
             </View>
           )}
 
+          {/* Staged Items Cart Section */}
+          {stagedItems.length > 0 && (
+            <View style={styles.stagedSection}>
+              <View style={styles.stagedHeaderRow}>
+                <Text style={styles.stagedTitle}>LOG CART ({stagedItems.length})</Text>
+                <TouchableOpacity onPress={() => setStagedItems([])}>
+                  <Text style={styles.clearCartText}>Clear All</Text>
+                </TouchableOpacity>
+              </View>
+
+              {stagedItems.map((item) => (
+                <View key={item.id} style={styles.stagedFoodCard}>
+                  <View style={styles.stagedFoodMain}>
+                    <View style={{ flex: 1, marginRight: 8 }}>
+                      <Text style={styles.stagedFoodNameText} numberOfLines={1}>{item.name}</Text>
+                      <Text style={styles.stagedFoodSub}>
+                        {item.weight}g  •  {item.calories} kcal
+                      </Text>
+                    </View>
+                    <View style={styles.stagedFoodMacros}>
+                      <Text style={[styles.stagedMacroText, { color: Colors.tertiary }]}>{item.protein}g P</Text>
+                      <Text style={[styles.stagedMacroText, { color: Colors.primary }]}>{item.carbs}g C</Text>
+                      <Text style={[styles.stagedMacroText, { color: Colors.secondary }]}>{item.fat}g F</Text>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => setStagedItems(prev => prev.filter(x => x.id !== item.id))}
+                      style={styles.stagedFoodRemoveBtn}
+                    >
+                      <MaterialCommunityIcons name="trash-can-outline" size={20} color={Colors.danger} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ))}
+
+              {/* Live Batch Summary Card */}
+              <View style={styles.summaryCard}>
+                <Text style={styles.summaryCardTitle}>LOG CART BATCH TOTALS</Text>
+                <View style={styles.summaryMacrosRow}>
+                  <View style={styles.summaryMacroCol}>
+                    <Text style={styles.summaryMacroVal}>{totalMacros.calories}</Text>
+                    <Text style={styles.summaryMacroLabel}>KCAL</Text>
+                  </View>
+                  <View style={styles.summaryMacroCol}>
+                    <Text style={[styles.summaryMacroVal, { color: Colors.tertiary }]}>{totalMacros.protein}g</Text>
+                    <Text style={styles.summaryMacroLabel}>PROTEIN</Text>
+                  </View>
+                  <View style={styles.summaryMacroCol}>
+                    <Text style={[styles.summaryMacroVal, { color: Colors.primary }]}>{totalMacros.carbs}g</Text>
+                    <Text style={styles.summaryMacroLabel}>CARBS</Text>
+                  </View>
+                  <View style={styles.summaryMacroCol}>
+                    <Text style={[styles.summaryMacroVal, { color: Colors.secondary }]}>{totalMacros.fat}g</Text>
+                    <Text style={styles.summaryMacroLabel}>FAT</Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+          )}
+
         </ScrollView>
+
+        {/* Sticky Bottom Footer Submit Button */}
+        {stagedItems.length > 0 && (
+          <View style={styles.footerContainer}>
+            <View style={styles.footerInfo}>
+              <Text style={styles.footerCartText}>
+                {stagedItems.length} {stagedItems.length === 1 ? 'item' : 'items'} staged
+              </Text>
+              <Text style={styles.footerCalText}>{totalMacros.calories} kcal total</Text>
+            </View>
+            <TouchableOpacity
+              style={styles.footerSubmitBtn}
+              onPress={handleLogBatch}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <ActivityIndicator color={Colors.onPrimary} size="small" />
+              ) : (
+                <Text style={styles.footerSubmitBtnText}>
+                  LOG TO {mealType.toUpperCase()}
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        )}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -463,15 +696,17 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   mealTypesRow: {
-    flexDirection: 'row',
     backgroundColor: Colors.surfaceAlt,
     borderRadius: 8,
     padding: 3,
+  },
+  mealTypesScroll: {
+    flexDirection: 'row',
     gap: 4,
   },
   mealTypeTab: {
-    flex: 1,
     paddingVertical: 8,
+    paddingHorizontal: 16,
     alignItems: 'center',
     borderRadius: 6,
   },
@@ -494,7 +729,51 @@ const styles = StyleSheet.create({
   },
   scrollContainer: {
     padding: 16,
-    paddingBottom: 60,
+    paddingBottom: 120,
+  },
+  customMealInputCard: {
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.primary + '55',
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 16,
+  },
+  customMealInputLabel: {
+    color: Colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '700',
+    marginBottom: 8,
+  },
+  customMealInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  customMealInput: {
+    flex: 1,
+    backgroundColor: Colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    color: Colors.textPrimary,
+    fontSize: 14,
+  },
+  customMealConfirmBtn: {
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 8,
+  },
+  customMealConfirmBtnText: {
+    color: Colors.onPrimary,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  customMealCancelBtn: {
+    padding: 4,
   },
   searchSection: {
     marginBottom: 16,
@@ -696,6 +975,7 @@ const styles = StyleSheet.create({
   },
   customSection: {
     marginTop: 8,
+    marginBottom: 16,
   },
   customToggleHeader: {
     flexDirection: 'row',
@@ -754,5 +1034,144 @@ const styles = StyleSheet.create({
     padding: 10,
     color: Colors.textPrimary,
     fontSize: 14,
+  },
+  stagedSection: {
+    marginTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+    paddingTop: 16,
+  },
+  stagedHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  stagedTitle: {
+    color: Colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 1,
+  },
+  clearCartText: {
+    color: Colors.danger,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  stagedFoodCard: {
+    backgroundColor: Colors.surface,
+    borderColor: Colors.border,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 8,
+  },
+  stagedFoodMain: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  stagedFoodNameText: {
+    color: Colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  stagedFoodSub: {
+    color: Colors.textSecondary,
+    fontSize: 12,
+    marginTop: 2,
+  },
+  stagedFoodMacros: {
+    flexDirection: 'row',
+    gap: 8,
+    marginRight: 12,
+  },
+  stagedMacroText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  stagedFoodRemoveBtn: {
+    padding: 4,
+  },
+  summaryCard: {
+    backgroundColor: Colors.surfaceAlt,
+    borderColor: Colors.border,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 14,
+    marginTop: 12,
+    marginBottom: 16,
+  },
+  summaryCardTitle: {
+    color: Colors.textSecondary,
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  summaryMacrosRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  summaryMacroCol: {
+    alignItems: 'center',
+  },
+  summaryMacroVal: {
+    color: Colors.textPrimary,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  summaryMacroLabel: {
+    color: Colors.textMuted,
+    fontSize: 9,
+    fontWeight: '700',
+    marginTop: 2,
+    letterSpacing: 0.5,
+  },
+  footerContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: Colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 16,
+  },
+  footerInfo: {
+    flex: 1,
+  },
+  footerCartText: {
+    color: Colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  footerCalText: {
+    color: Colors.primary,
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  footerSubmitBtn: {
+    backgroundColor: Colors.primary,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 140,
+  },
+  footerSubmitBtnText: {
+    color: Colors.onPrimary,
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 1,
   },
 });

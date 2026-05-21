@@ -64,6 +64,28 @@ export const mealsService = {
   },
 
   /**
+   * Log a batch of meal items in a single request
+   */
+  async logMealBatch(batchData: { mealType: string; date: string; items: any[] }, token: string): Promise<any> {
+    try {
+      const response = await fetch(`${API_URL}/meals/batch`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(batchData),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Failed to log meal batch.');
+      return data;
+    } catch (err) {
+      console.error('mealsService.logMealBatch error:', err);
+      throw err;
+    }
+  },
+
+  /**
    * Delete an existing logged meal item by its ID
    */
   async deleteMeal(mealId: string, token: string): Promise<any> {

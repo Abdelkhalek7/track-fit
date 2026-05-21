@@ -23,20 +23,24 @@ const NUTRITION_CONFIG_KEY = '@fit_app/user_nutrition';
 
 const mapServerLogToDailyNutrition = (serverData: any, goalCalories: number): DailyNutrition => {
   const groupedMealsMap: Record<string, Meal> = {
-    Breakfast: { id: 'breakfast', type: 'Breakfast', time: 'Morning', items: [] },
-    Lunch: { id: 'lunch', type: 'Lunch', time: 'Midday', items: [] },
-    Dinner: { id: 'dinner', type: 'Dinner', time: 'Evening', items: [] },
-    Snacks: { id: 'snacks', type: 'Snacks', time: 'Anytime', items: [] },
+    breakfast: { id: 'breakfast', type: 'Breakfast', time: 'Morning', items: [] },
+    lunch: { id: 'lunch', type: 'Lunch', time: 'Midday', items: [] },
+    dinner: { id: 'dinner', type: 'Dinner', time: 'Evening', items: [] },
+    snacks: { id: 'snacks', type: 'Snacks', time: 'Anytime', items: [] },
   };
 
   if (serverData && Array.isArray(serverData.meals)) {
     serverData.meals.forEach((m: any) => {
-      let typeKey: 'Breakfast' | 'Lunch' | 'Dinner' | 'Snacks' = 'Breakfast';
-      const serverType = (m.mealType || 'breakfast').toLowerCase();
-      if (serverType === 'breakfast') typeKey = 'Breakfast';
-      else if (serverType === 'lunch') typeKey = 'Lunch';
-      else if (serverType === 'dinner') typeKey = 'Dinner';
-      else if (serverType === 'snacks' || serverType === 'snack') typeKey = 'Snacks';
+      const typeKey = (m.mealType || 'breakfast').toLowerCase();
+      if (!groupedMealsMap[typeKey]) {
+        const prettyName = typeKey.charAt(0).toUpperCase() + typeKey.slice(1);
+        groupedMealsMap[typeKey] = {
+          id: typeKey,
+          type: prettyName,
+          time: 'Custom',
+          items: []
+        };
+      }
 
       groupedMealsMap[typeKey].items.push({
         id: m._id,
@@ -53,6 +57,12 @@ const mapServerLogToDailyNutrition = (serverData: any, goalCalories: number): Da
     });
   }
 
+  // Retain core ones even if empty, but filter empty custom ones
+  const coreIds = ['breakfast', 'lunch', 'dinner', 'snacks'];
+  const mealsArray = Object.values(groupedMealsMap).filter(meal => 
+    meal.items.length > 0 || coreIds.includes(meal.id)
+  );
+
   return {
     date: serverData?.date || new Date().toISOString().split('T')[0],
     totalCalories: serverData?.totals?.calories || 0,
@@ -60,7 +70,7 @@ const mapServerLogToDailyNutrition = (serverData: any, goalCalories: number): Da
     proteinG: serverData?.totals?.protein || 0,
     carbsG: serverData?.totals?.carbs || 0,
     fatG: serverData?.totals?.fat || 0,
-    meals: Object.values(groupedMealsMap),
+    meals: mealsArray,
   };
 };
 
@@ -254,10 +264,18 @@ export const NutritionScreen = () => {
           </View>
         </View>
 
-        {/* Action Button */}
-        <TouchableOpacity style={styles.logButton} onPress={() => handleLogMeal()}>
-          <Text style={styles.logButtonText}>+ LOG YOUR MEAL</Text>
-        </TouchableOpacity>
+        {/* Action Buttons */}
+        <View style={styles.actionButtonsRow}>
+          <TouchableOpacity style={[styles.logButton, { flex: 1, marginBottom: 0 }]} onPress={() => handleLogMeal()}>
+            <Text style={styles.logButtonText}>+ LOG FOOD</Text>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.customMealButton, { flex: 1 }]} 
+            onPress={() => navigation.navigate('LogMeal', { defaultMeal: 'Other', onLogComplete: fetchMeals })}
+          >
+            <Text style={styles.customMealButtonText}>+ CUSTOM MEAL</Text>
+          </TouchableOpacity>
+        </View>
 
         {/* Meal Log List */}
         <Text style={styles.sectionTitle}>Meal Log</Text>
@@ -362,6 +380,11 @@ const styles = StyleSheet.create({
     flex: 1.2,
     gap: 16,
   },
+  actionButtonsRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 24,
+  },
   logButton: {
     backgroundColor: Colors.primary + '18',
     borderColor: Colors.primary + '44',
@@ -369,10 +392,23 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
-    marginBottom: 24,
   },
   logButtonText: {
     color: Colors.primary,
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+  },
+  customMealButton: {
+    backgroundColor: Colors.secondary + '18',
+    borderColor: Colors.secondary + '44',
+    borderWidth: 1,
+    paddingVertical: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  customMealButtonText: {
+    color: Colors.secondary,
     fontSize: 14,
     fontWeight: '700',
     letterSpacing: 1.5,
