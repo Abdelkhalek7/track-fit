@@ -10,7 +10,7 @@ export interface DailyNutrition {
 
 export interface Meal {
   id: string;
-  type: 'Breakfast' | 'Lunch' | 'Dinner' | 'Snacks';
+  type: string;
   time: string;
   items: FoodItem[];
 }

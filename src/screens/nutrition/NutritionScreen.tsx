@@ -12,7 +12,7 @@ import { CalorieDonutChart } from '../../components/nutrition/CalorieDonutChart'
 import { MacroProgressBar } from '../../components/nutrition/MacroProgressBar';
 import { MealSection } from '../../components/nutrition/MealSection';
 import { NutritionOnboardingFlow } from './NutritionOnboardingFlow';
-import { setNutritionOnboardingState, setDailyLog } from '../../store/slices/nutritionSlice';
+import { setNutritionOnboardingState, setDailyLog, removeFoodFromMeal } from '../../store/slices/nutritionSlice';
 import { DailyNutrition, Meal } from '../../types/nutrition.types';
 
 import { useAuth } from '../../hooks/useAuth';
@@ -167,10 +167,13 @@ export const NutritionScreen = () => {
           style: "destructive",
           onPress: async () => {
             try {
+              // Optimistic update for instant responsiveness and premium feel
+              dispatch(removeFoodFromMeal({ foodId: mealId }));
               await mealsService.deleteMeal(mealId, token);
-              fetchMeals(); // Refresh the list
+              fetchMeals(); // Keep in sync with server
             } catch (err: any) {
               Alert.alert("Error", err.message || "Failed to remove food log.");
+              fetchMeals(); // Resync/rollback in case of error
             }
           }
         }

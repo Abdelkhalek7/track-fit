@@ -58,6 +58,26 @@ const nutritionSlice = createSlice({
         }
       }
     },
+    removeFoodFromMeal: (state, action: PayloadAction<{ foodId: string }>) => {
+      if (state.dailyLog) {
+        for (const meal of state.dailyLog.meals) {
+          const itemIndex = meal.items.findIndex(item => item.id === action.payload.foodId);
+          if (itemIndex !== -1) {
+            const food = meal.items[itemIndex];
+            state.dailyLog.totalCalories = Math.max(0, state.dailyLog.totalCalories - food.calories);
+            state.dailyLog.proteinG = Math.max(0, state.dailyLog.proteinG - food.proteinG);
+            state.dailyLog.carbsG = Math.max(0, state.dailyLog.carbsG - food.carbsG);
+            state.dailyLog.fatG = Math.max(0, state.dailyLog.fatG - food.fatG);
+            meal.items.splice(itemIndex, 1);
+            break;
+          }
+        }
+        const coreIds = ['breakfast', 'lunch', 'dinner', 'snacks'];
+        state.dailyLog.meals = state.dailyLog.meals.filter(
+          meal => meal.items.length > 0 || coreIds.includes(meal.id)
+        );
+      }
+    },
     updateDietPlan: (state, action: PayloadAction<DietPlan>) => {
       state.dietPlan = action.payload;
       if (state.dailyLog) {
@@ -100,6 +120,7 @@ export const {
   setSearchResults,
   setDailyLog,
   addFoodToMeal,
+  removeFoodFromMeal,
   updateDietPlan,
   completeOnboarding,
   resetOnboarding,
