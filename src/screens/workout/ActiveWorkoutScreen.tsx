@@ -5,11 +5,11 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  Alert,
   SafeAreaView,
   StatusBar,
   Platform,
 } from "react-native";
+import { Alert } from "../../utils/alertUtils";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store";
 import {

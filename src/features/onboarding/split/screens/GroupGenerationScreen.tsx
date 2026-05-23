@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity, ScrollView, Alert, TextInput } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView, TextInput } from 'react-native';
+import { Alert } from '../../../../utils/alertUtils';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '../../../../components/common/AppText';
 import { Colors } from '../../../../constants/colors';

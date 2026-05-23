@@ -7,12 +7,12 @@ import {
   TouchableOpacity,
   TextInput,
   StatusBar,
-  Alert,
   LayoutAnimation,
   Platform,
   UIManager,
   Dimensions,
 } from "react-native";
+import { Alert } from "../../utils/alertUtils";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
