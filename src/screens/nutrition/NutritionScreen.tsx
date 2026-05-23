@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
+import { Alert } from '../../utils/alertUtils';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useSelector, useDispatch } from 'react-redux';
@@ -18,6 +19,7 @@ import { DailyNutrition, Meal } from '../../types/nutrition.types';
 import { useAuth } from '../../hooks/useAuth';
 import { onboardingService } from '../../services/onboarding.service';
 import { mealsService } from '../../services/meals.service';
+import { todayString, formatDateLabel } from '../../utils/dateUtils';
 
 const NUTRITION_CONFIG_KEY = '@fit_app/user_nutrition';
 
@@ -43,7 +45,7 @@ const mapServerLogToDailyNutrition = (serverData: any, goalCalories: number): Da
       }
 
       const rawId = m._id ? (typeof m._id === 'object' ? (m._id.$oid || m._id.toString()) : m._id) : m.id;
-      
+
       groupedMealsMap[typeKey].items.push({
         id: rawId,
         name: m.name_en || m.name_ar || 'Unknown Food',
@@ -61,7 +63,7 @@ const mapServerLogToDailyNutrition = (serverData: any, goalCalories: number): Da
 
   // Retain core ones even if empty, but filter empty custom ones
   const coreIds = ['breakfast', 'lunch', 'dinner', 'snacks'];
-  const mealsArray = Object.values(groupedMealsMap).filter(meal => 
+  const mealsArray = Object.values(groupedMealsMap).filter(meal =>
     meal.items.length > 0 || coreIds.includes(meal.id)
   );
 
@@ -79,10 +81,12 @@ const mapServerLogToDailyNutrition = (serverData: any, goalCalories: number): Da
 export const NutritionScreen = () => {
   const navigation = useNavigation<any>();
   const dispatch = useDispatch();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { dailyLog, selectedDate, onboardingComplete, dietPlan, userProfile } = useSelector(
     (state: RootState) => state.nutrition
   );
+
+  const isToday = selectedDate === todayString();
 
   const [isReady, setIsReady] = useState(false);
   const [loadingMeals, setLoadingMeals] = useState(false);
@@ -157,15 +161,16 @@ export const NutritionScreen = () => {
   };
 
   const handleDeleteFood = async (mealId: string) => {
-    if (!token) return;
-    
+    console.log("🚀 ~ handleDeleteFood ~ token:", token)
+    if (!isToday || !token) return;
+
     Alert.alert(
       "Delete Meal Log",
       "Are you sure you want to remove this logged food item?",
       [
         { text: "Cancel", style: "cancel" },
-        { 
-          text: "Delete", 
+        {
+          text: "Delete",
           style: "destructive",
           onPress: async () => {
             try {
@@ -213,14 +218,31 @@ export const NutritionScreen = () => {
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         {/* Header Content */}
         <View style={styles.header}>
-          <View>
-            <Text style={styles.greeting}>Welcome Back, User</Text>
-            {userProfile && (
-              <Text style={styles.subtitle}>
-                Target: {userProfile.goal === 'lose' ? 'Lose Weight (-500 kcal)' : userProfile.goal === 'gain' ? 'Gain Muscle (+350 kcal)' : 'Maintain Weight'}
-              </Text>
+          <TouchableOpacity
+            style={styles.profileHeaderButton}
+            onPress={() => navigation.navigate('Profile')}
+            activeOpacity={0.7}
+          >
+            {user?.avatarUrl ? (
+              <Image source={{ uri: user.avatarUrl }} style={styles.avatarImage} />
+            ) : (
+              <View style={styles.avatarPlaceholder}>
+                <Text style={styles.avatarInitial}>
+                  {(user?.name || 'U').charAt(0).toUpperCase()}
+                </Text>
+              </View>
             )}
-          </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.greeting} numberOfLines={1}>
+                Welcome Back, {user?.name || 'User'}
+              </Text>
+              {userProfile && (
+                <Text style={styles.subtitle} numberOfLines={1}>
+                  Target: {userProfile.goal === 'lose' ? 'Lose Weight (-500 kcal)' : userProfile.goal === 'gain' ? 'Gain Muscle (+350 kcal)' : 'Maintain Weight'}
+                </Text>
+              )}
+            </View>
+          </TouchableOpacity>
           <TouchableOpacity
             style={styles.settingsButton}
             onPress={() => navigation.navigate('DietPlan')}
@@ -270,17 +292,26 @@ export const NutritionScreen = () => {
         </View>
 
         {/* Action Buttons */}
-        <View style={styles.actionButtonsRow}>
-          <TouchableOpacity style={[styles.logButton, { flex: 1, marginBottom: 0 }]} onPress={() => handleLogMeal()}>
-            <Text style={styles.logButtonText}>+ LOG FOOD</Text>
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.customMealButton, { flex: 1 }]} 
-            onPress={() => navigation.navigate('LogMeal', { defaultMeal: 'Other', onLogComplete: fetchMeals })}
-          >
-            <Text style={styles.customMealButtonText}>+ CUSTOM MEAL</Text>
-          </TouchableOpacity>
-        </View>
+        {!isToday ? (
+          <View style={styles.readOnlyBanner}>
+            <MaterialCommunityIcons name="information" size={20} color={Colors.primary} />
+            <Text style={styles.readOnlyText}>
+              You are viewing the logs for {formatDateLabel(selectedDate)}. Editing and logging meals are only permitted for today.
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.actionButtonsRow}>
+            <TouchableOpacity style={[styles.logButton, { flex: 1, marginBottom: 0 }]} onPress={() => handleLogMeal()}>
+              <Text style={styles.logButtonText}>+ LOG FOOD</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.customMealButton, { flex: 1 }]}
+              onPress={() => navigation.navigate('LogMeal', { defaultMeal: 'Other', onLogComplete: fetchMeals })}
+            >
+              <Text style={styles.customMealButtonText}>+ CUSTOM MEAL</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {/* Meal Log List */}
         <Text style={styles.sectionTitle}>Meal Log</Text>
@@ -291,8 +322,8 @@ export const NutritionScreen = () => {
             <MealSection
               key={meal.id}
               meal={meal}
-              onAddPress={() => handleLogMeal(meal.type)}
-              onDeleteFood={handleDeleteFood}
+              onAddPress={isToday ? () => handleLogMeal(meal.type) : undefined}
+              onDeleteFood={isToday ? handleDeleteFood : undefined}
             />
           ))
         )}
@@ -330,6 +361,35 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 16,
+  },
+  profileHeaderButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+    marginRight: 16,
+  },
+  avatarImage: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderColor: Colors.primary,
+  },
+  avatarPlaceholder: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.surfaceAlt,
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarInitial: {
+    color: Colors.primary,
+    fontSize: 18,
+    fontWeight: '700',
   },
   greeting: {
     color: Colors.textPrimary,
@@ -423,6 +483,24 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     marginBottom: 12,
+  },
+  readOnlyBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 24,
+    gap: 12,
+  },
+  readOnlyText: {
+    color: Colors.textSecondary,
+    fontSize: 13,
+    fontWeight: '500',
+    flex: 1,
+    lineHeight: 18,
   },
   managePlanButton: {
     flexDirection: 'row',
