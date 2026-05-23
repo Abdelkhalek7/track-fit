@@ -42,8 +42,10 @@ const mapServerLogToDailyNutrition = (serverData: any, goalCalories: number): Da
         };
       }
 
+      const rawId = m._id ? (typeof m._id === 'object' ? (m._id.$oid || m._id.toString()) : m._id) : m.id;
+      
       groupedMealsMap[typeKey].items.push({
-        id: m._id,
+        id: rawId,
         name: m.name_en || m.name_ar || 'Unknown Food',
         brand: m.name_ar && m.name_en ? `(${m.name_ar})` : undefined,
         quantity: m.weight || 0,

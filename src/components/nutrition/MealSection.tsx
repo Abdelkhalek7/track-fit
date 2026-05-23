@@ -6,7 +6,7 @@ import { FoodItemRow } from './FoodItemRow';
 
 interface MealSectionProps {
   meal: Meal;
-  onAddPress: () => void;
+  onAddPress?: () => void;
   onDeleteFood?: (foodId: string) => void;
 }
 
@@ -28,9 +28,11 @@ export const MealSection = ({ meal, onAddPress, onDeleteFood }: MealSectionProps
           />
         ))}
       </View>
-      <TouchableOpacity style={styles.addButton} onPress={onAddPress}>
-        <Text style={styles.addText}>+ Add Food</Text>
-      </TouchableOpacity>
+      {onAddPress && (
+        <TouchableOpacity style={styles.addButton} onPress={onAddPress}>
+          <Text style={styles.addText}>+ Add Food</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
