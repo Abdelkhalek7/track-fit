@@ -6,6 +6,8 @@ export type MainStackParamList = {
   CreatePost: undefined;
   UserProfile: { userId: string };
   ExerciseProgress: { exerciseId: string };
+  Profile: undefined;
+  Settings: undefined;
 };
 
 export type AuthStackParamList = {

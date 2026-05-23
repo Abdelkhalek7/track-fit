@@ -10,6 +10,9 @@ import { CreatePostScreen } from "../screens/community/CreatePostScreen";
 import { UserProfileScreen } from "../screens/community/UserProfileScreen";
 // Activity Screens
 import { ExerciseProgressScreen } from "../screens/activity/ExerciseProgressScreen";
+// Profile Screens
+import { ProfileScreen } from "../screens/profile/ProfileScreen";
+import { SettingsScreen } from "../screens/profile/SettingsScreen";
 
 import { MainStackParamList } from "../types/navigation.types";
 
@@ -36,6 +39,10 @@ export const MainNavigator = () => {
         name="ExerciseProgress"
         component={ExerciseProgressScreen}
       />
+
+      {/* Profile Stack extensions */}
+      <Stack.Screen name="Profile" component={ProfileScreen} />
+      <Stack.Screen name="Settings" component={SettingsScreen} />
     </Stack.Navigator>
   );
 };
