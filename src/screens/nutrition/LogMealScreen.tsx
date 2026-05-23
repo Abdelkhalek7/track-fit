@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, FlatList, KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, FlatList, KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator, Modal } from 'react-native';
+import { Alert } from '../../utils/alertUtils';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { useAuth } from '../../hooks/useAuth';
 import { mealsService } from '../../services/meals.service';
 import { RootState } from '../../store';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as Haptics from 'expo-haptics';
 
 export const LogMealScreen = () => {
   const navigation = useNavigation<any>();
@@ -30,6 +33,11 @@ export const LogMealScreen = () => {
   const [search, setSearch] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+
+  // Barcode scanner state
+  const [showScanner, setShowScanner] = useState(false);
+  const [permission, requestPermission] = useCameraPermissions();
+  const [isScanning, setIsScanning] = useState(false);
 
   // Log Cart staging queue
   const [stagedItems, setStagedItems] = useState<any[]>([]);
@@ -94,6 +102,52 @@ export const LogMealScreen = () => {
     setSelectedFood(food);
     setWeight('100'); // Default to 100g
     setShowCustomForm(false);
+  };
+
+  const handleBarcodeScanned = async ({ data }: { data: string }) => {
+    if (isScanning) return;
+    setIsScanning(true);
+    
+    // Play success feedback
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    
+    // Close scanner
+    setShowScanner(false);
+    
+    try {
+      if (!token) return;
+      
+      const foodItem = await mealsService.fetchFoodByBarcode(data, token);
+      if (foodItem) {
+        setSelectedFood(foodItem);
+        setWeight('100');
+        setShowCustomForm(false);
+        Alert.alert('Scanned successfully!', `Identified product:\n${foodItem.name_en || foodItem.name_ar}`);
+      } else {
+        Alert.alert('Not Found', 'Product barcode not found in local or global database.');
+      }
+    } catch (err: any) {
+      Alert.alert('Scanner Error', err.message || 'Failed to search scanned product.');
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
+  const handleOpenScanner = async () => {
+    if (!permission) {
+      const res = await requestPermission();
+      if (!res.granted) {
+        Alert.alert('Permission Denied', 'Camera permission is required to scan food barcodes.');
+        return;
+      }
+    } else if (!permission.granted) {
+      const res = await requestPermission();
+      if (!res.granted) {
+        Alert.alert('Permission Denied', 'Camera permission is required to scan food barcodes.');
+        return;
+      }
+    }
+    setShowScanner(true);
   };
 
   // Helper for dynamic nutrient calculation
@@ -396,21 +450,30 @@ export const LogMealScreen = () => {
           {/* Search Inputs Section */}
           {!selectedFood && !showCustomForm && (
             <View style={styles.searchSection}>
-              <View style={styles.searchBarContainer}>
-                <MaterialCommunityIcons name="magnify" size={20} color={Colors.textSecondary} style={styles.searchIcon} />
-                <TextInput
-                  style={styles.searchInput}
-                  placeholder="Search food in English or Arabic..."
-                  placeholderTextColor={Colors.textMuted}
-                  value={search}
-                  onChangeText={setSearch}
-                  autoFocus={true}
-                />
-                {search.length > 0 && (
-                  <TouchableOpacity onPress={() => setSearch('')}>
-                    <MaterialCommunityIcons name="close" size={18} color={Colors.textSecondary} />
-                  </TouchableOpacity>
-                )}
+              <View style={styles.searchRow}>
+                <View style={styles.searchBarContainer}>
+                  <MaterialCommunityIcons name="magnify" size={20} color={Colors.textSecondary} style={styles.searchIcon} />
+                  <TextInput
+                    style={styles.searchInput}
+                    placeholder="Search food in English or Arabic..."
+                    placeholderTextColor={Colors.textMuted}
+                    value={search}
+                    onChangeText={setSearch}
+                    autoFocus={true}
+                  />
+                  {search.length > 0 && (
+                    <TouchableOpacity onPress={() => setSearch('')}>
+                      <MaterialCommunityIcons name="close" size={18} color={Colors.textSecondary} />
+                    </TouchableOpacity>
+                  )}
+                </View>
+                <TouchableOpacity
+                  style={styles.scanButton}
+                  onPress={handleOpenScanner}
+                  activeOpacity={0.7}
+                >
+                  <MaterialCommunityIcons name="barcode-scan" size={22} color={Colors.primary} />
+                </TouchableOpacity>
               </View>
 
               {isSearching ? (
@@ -656,6 +719,53 @@ export const LogMealScreen = () => {
           </View>
         )}
       </KeyboardAvoidingView>
+
+      {/* Barcode Scanner Modal */}
+      <Modal
+        visible={showScanner}
+        animationType="slide"
+        onRequestClose={() => setShowScanner(false)}
+      >
+        <SafeAreaView style={styles.scannerContainer} edges={['top', 'bottom']}>
+          <View style={styles.scannerHeader}>
+            <TouchableOpacity onPress={() => setShowScanner(false)} style={styles.scannerCloseBtn}>
+              <Ionicons name="arrow-back" size={24} color={Colors.primary} />
+              <Text style={styles.scannerCloseText}>Cancel</Text>
+            </TouchableOpacity>
+            <Text style={styles.scannerHeaderTitle}>Scan Food Barcode</Text>
+            <View style={{ width: 40 }} />
+          </View>
+
+          {showScanner && (
+            <View style={styles.cameraWrapper}>
+              <CameraView
+                style={StyleSheet.absoluteFillObject}
+                facing="back"
+                onBarcodeScanned={isScanning ? undefined : handleBarcodeScanned}
+                barcodeScannerSettings={{
+                  barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39'],
+                }}
+              />
+
+              {/* Reticle Focus Frame */}
+              <View style={styles.reticleContainer}>
+                <View style={styles.reticleFrame}>
+                  <View style={[styles.reticleCorner, styles.topLeft]} />
+                  <View style={[styles.reticleCorner, styles.topRight]} />
+                  <View style={[styles.reticleCorner, styles.bottomLeft]} />
+                  <View style={[styles.reticleCorner, styles.bottomRight]} />
+                  
+                  {/* Dynamic laser scanning line */}
+                  <View style={styles.laserLine} />
+                </View>
+                <Text style={styles.reticleInstructions}>
+                  Center the food item's barcode within the frame to scan automatically.
+                </Text>
+              </View>
+            </View>
+          )}
+        </SafeAreaView>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -1173,5 +1283,116 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
     letterSpacing: 1,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 8,
+  },
+  scanButton: {
+    width: 52,
+    height: 52,
+    borderRadius: 12,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  scannerContainer: {
+    flex: 1,
+    backgroundColor: '#000',
+  },
+  scannerHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+    borderBottomWidth: 1,
+    borderColor: '#222',
+    backgroundColor: '#111',
+  },
+  scannerCloseBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  scannerCloseText: {
+    color: Colors.primary,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  scannerHeaderTitle: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  cameraWrapper: {
+    flex: 1,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  reticleContainer: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.4)',
+  },
+  reticleFrame: {
+    width: 280,
+    height: 180,
+    position: 'relative',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  reticleCorner: {
+    position: 'absolute',
+    width: 24,
+    height: 24,
+    borderColor: Colors.primary,
+    borderWidth: 4,
+  },
+  topLeft: {
+    top: 0,
+    left: 0,
+    borderRightWidth: 0,
+    borderBottomWidth: 0,
+  },
+  topRight: {
+    top: 0,
+    right: 0,
+    borderLeftWidth: 0,
+    borderBottomWidth: 0,
+  },
+  bottomLeft: {
+    bottom: 0,
+    left: 0,
+    borderRightWidth: 0,
+    borderTopWidth: 0,
+  },
+  bottomRight: {
+    bottom: 0,
+    right: 0,
+    borderLeftWidth: 0,
+    borderTopWidth: 0,
+  },
+  laserLine: {
+    width: '90%',
+    height: 2,
+    backgroundColor: Colors.danger,
+    shadowColor: Colors.danger,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 4,
+  },
+  reticleInstructions: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '500',
+    textAlign: 'center',
+    marginTop: 24,
+    paddingHorizontal: 40,
+    lineHeight: 20,
   },
 });

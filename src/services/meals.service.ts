@@ -105,4 +105,48 @@ export const mealsService = {
       throw err;
     }
   },
+
+  /**
+   * Fetch food nutrition data by its barcode (queries local DB first, falls back to Open Food Facts API)
+   */
+  async fetchFoodByBarcode(barcode: string, token: string): Promise<any> {
+    // 1. Try local search first
+    try {
+      const localResults = await mealsService.searchFoods(barcode, token);
+      if (localResults && localResults.length > 0) {
+        return localResults[0]; // Match found in local DB!
+      }
+    } catch (e) {
+      console.warn('Local database barcode search failed, trying public API:', e);
+    }
+
+    // 2. Fetch from Open Food Facts API
+    try {
+      const response = await fetch(`https://world.openfoodfacts.org/api/v2/product/${barcode}.json`);
+      if (!response.ok) throw new Error('Product not found in global database.');
+      const json = await response.json();
+      if (json.status !== 1 || !json.product) {
+        throw new Error('Product not found in global database.');
+      }
+
+      const p = json.product;
+      const nutriments = p.nutriments || {};
+
+      // Map to standard food item structure
+      return {
+        _id: `barcode_${barcode}`,
+        name_en: p.product_name_en || p.product_name || 'Scanned Food Product',
+        name_ar: p.product_name_ar || p.product_name_tags?.find((t: string) => t.startsWith('ar:'))?.slice(3) || '',
+        calories: Math.round(nutriments['energy-kcal_100g'] || nutriments['energy-kcal'] || 0),
+        protein: Math.round((nutriments['proteins_100g'] || nutriments['proteins'] || 0) * 10) / 10,
+        carbs: Math.round((nutriments['carbohydrates_100g'] || nutriments['carbohydrates'] || 0) * 10) / 10,
+        fat: Math.round((nutriments['fat_100g'] || nutriments['fat'] || 0) * 10) / 10,
+        fiber: Math.round((nutriments['fiber_100g'] || nutriments['fiber'] || 0) * 10) / 10,
+        category: p.categories_tags?.[0]?.replace('en:', '') || 'Scanned',
+      };
+    } catch (err) {
+      console.error('mealsService.fetchFoodByBarcode error:', err);
+      throw err;
+    }
+  },
 };
