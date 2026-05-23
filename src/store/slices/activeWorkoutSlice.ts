@@ -138,6 +138,14 @@ const activeWorkoutSlice = createSlice({
         );
       }
     },
+    setHistory(state, action: PayloadAction<WorkoutSession[]>) {
+      state.workoutHistory = action.payload;
+    },
+    deleteWorkoutFromHistory(state, action: PayloadAction<string>) {
+      state.workoutHistory = state.workoutHistory.filter(
+        (w) => w.id !== action.payload,
+      );
+    },
   },
 });
 
@@ -151,5 +159,7 @@ export const {
   removeSet,
   swapExercise,
   removeExercise,
+  setHistory,
+  deleteWorkoutFromHistory,
 } = activeWorkoutSlice.actions;
 export default activeWorkoutSlice.reducer;

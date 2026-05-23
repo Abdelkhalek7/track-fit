@@ -24,9 +24,12 @@ import { SessionTimer } from "../../components/workout/SessionTimer";
 import { ExerciseLogCard } from "../../components/workout/ExerciseLogCard";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
+import { useAuth } from "../../hooks/useAuth";
+import { workoutsService } from "../../services/workouts.service";
 
 export const ActiveWorkoutScreen = ({ navigation }: any) => {
   const dispatch = useDispatch();
+  const { token } = useAuth();
   const session = useSelector(
     (state: RootState) => state.activeWorkout.currentSession,
   );
@@ -72,9 +75,23 @@ export const ActiveWorkoutScreen = ({ navigation }: any) => {
         {
           text: "Finish & Save",
           style: "default",
-          onPress: () => {
+          onPress: async () => {
             setIsActive(false);
-            dispatch(finishWorkout());
+            if (session) {
+              const completedSession = {
+                ...session,
+                isCompleted: true,
+                endTime: new Date().toISOString(),
+              };
+              dispatch(finishWorkout());
+              if (token) {
+                try {
+                  await workoutsService.saveWorkoutSession(completedSession, token);
+                } catch (error) {
+                  console.error("Failed to sync workout to server:", error);
+                }
+              }
+            }
             navigation.navigate('WorkoutSummary');
           },
         },

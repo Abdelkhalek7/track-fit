@@ -9,6 +9,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useDispatch } from 'react-redux';
 import { setCredentials } from '../../store/slices/authSlice';
 import { AUTH_SESSION_KEY } from '../../store/middleware/authPersistence';
+import { workoutsService } from '../../services/workouts.service';
+import { initState } from '../../store/slices/activeWorkoutSlice';
+import { ACTIVE_SESSION_KEY, HISTORY_KEY } from '../../store/middleware/workoutPersistence';
 
 const { width, height } = Dimensions.get('window');
 
@@ -69,10 +72,15 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
     // Restore session and wait for minimum splash time
     const restoreSession = async () => {
       try {
-        const [authDataStr] = await Promise.all([
+        const [authDataStr, activeSessionStr, localHistoryStr] = await Promise.all([
           AsyncStorage.getItem(AUTH_SESSION_KEY),
+          AsyncStorage.getItem(ACTIVE_SESSION_KEY),
+          AsyncStorage.getItem(HISTORY_KEY),
           new Promise(resolve => setTimeout(resolve, 2500))
         ]);
+
+        const activeSession = activeSessionStr ? JSON.parse(activeSessionStr) : null;
+        const localHistory = localHistoryStr ? JSON.parse(localHistoryStr) : [];
 
         if (authDataStr) {
           const authData = JSON.parse(authDataStr);
@@ -82,7 +90,22 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
               token: authData.token,
               refreshToken: authData.refreshToken
             }));
+
+            // Fetch latest workout history from the server backend
+            try {
+              const fetchedHistory = await workoutsService.getWorkoutHistory(authData.token);
+              dispatch(initState({ session: activeSession, history: fetchedHistory }));
+              // Synchronize local AsyncStorage cache
+              await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(fetchedHistory));
+            } catch (err) {
+              console.log('Error syncing history from backend, fallback to local cache:', err);
+              dispatch(initState({ session: activeSession, history: localHistory }));
+            }
+          } else {
+            dispatch(initState({ session: activeSession, history: localHistory }));
           }
+        } else {
+          dispatch(initState({ session: activeSession, history: localHistory }));
         }
       } catch (error) {
         console.log('Error restoring auth session', error);
