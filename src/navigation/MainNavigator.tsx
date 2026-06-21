@@ -10,6 +10,9 @@ import { CreatePostScreen } from "../screens/community/CreatePostScreen";
 import { UserProfileScreen } from "../screens/community/UserProfileScreen";
 // Activity Screens
 import { ExerciseProgressScreen } from "../screens/activity/ExerciseProgressScreen";
+import { SensorLabScreen } from "../screens/developer/SensorLabScreen";
+import { RecordingsScreen } from "../screens/developer/RecordingsScreen";
+import { ProcessingLabScreen } from "../screens/developer/ProcessingLabScreen";
 
 import { MainStackParamList } from "../types/navigation.types";
 
@@ -36,6 +39,9 @@ export const MainNavigator = () => {
         name="ExerciseProgress"
         component={ExerciseProgressScreen}
       />
+      <Stack.Screen name="SensorLab" component={SensorLabScreen} />
+      <Stack.Screen name="Recordings" component={RecordingsScreen} />
+      <Stack.Screen name="ProcessingLab" component={ProcessingLabScreen} />
     </Stack.Navigator>
   );
 };

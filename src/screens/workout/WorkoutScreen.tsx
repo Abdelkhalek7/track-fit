@@ -26,7 +26,10 @@ import { todayString, shiftDate, formatDateLabel } from '../../utils/dateUtils';
 
 const USER_CONFIG_KEY = '@fit_app/user_split';
 
-type WorkoutHomeNav = NativeStackNavigationProp<{ ExerciseDetail: { date: string; exerciseId: string } }>;
+type WorkoutHomeNav = NativeStackNavigationProp<{
+  ExerciseDetail: { date: string; exerciseId: string };
+  SensorLab: undefined;
+}>;
 
 const GROUP_COLORS = ['#4d8eff', '#22C55E', '#F59E0B', '#EF4444', '#A855F7', '#06B6D4'];
 const getGroupColor = (idx: number) => GROUP_COLORS[idx % GROUP_COLORS.length];
@@ -139,14 +142,23 @@ export const WorkoutScreen = () => {
           )}
         </View>
 
-        <TouchableOpacity
-          style={[styles.arrowBtn, isToday && styles.arrowBtnDisabled]}
-          onPress={nextDate}
-          disabled={isToday}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-        >
-          <Ionicons name="chevron-forward" size={22} color={isToday ? Colors.textMuted : Colors.primary} />
-        </TouchableOpacity>
+        <View style={styles.dateActions}>
+          <TouchableOpacity
+            accessibilityLabel="Open Sensor Lab"
+            style={styles.arrowBtn}
+            onPress={() => navigation.navigate('SensorLab')}
+          >
+            <MaterialCommunityIcons name="motion-sensor" size={20} color={Colors.primary} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.arrowBtn, isToday && styles.arrowBtnDisabled]}
+            onPress={nextDate}
+            disabled={isToday}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          >
+            <Ionicons name="chevron-forward" size={22} color={isToday ? Colors.textMuted : Colors.primary} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* ── Body ── */}
@@ -315,6 +327,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   arrowBtnDisabled: { backgroundColor: Colors.surface, opacity: 0.4 },
+  dateActions: { flexDirection: 'row', gap: 8 },
   dateLabelContainer: { alignItems: 'center', gap: 4 },
   dateLabelText: {
     color: Colors.textPrimary,
