@@ -7,7 +7,9 @@ import { Colors } from '../../constants/colors';
 import { calibrateMovementAxis, calibrateStationary } from '../../sensors/pipeline/calibration';
 import { DEFAULT_FILTER_CONFIGURATION } from '../../sensors/pipeline/filterConfiguration';
 import { PreprocessingPipeline } from '../../sensors/pipeline/preprocessingPipeline';
+import { segmentRepetitions } from '../../sensors/pipeline/motionSegmentation';
 import { magnitude, subtract } from '../../sensors/pipeline/vectorMath';
+import { EXERCISE_SENSOR_PROFILES } from '../../sensors/profiles/exerciseProfiles';
 import { listRecordings, loadRecording } from '../../sensors/recording/recordingStorage';
 import { RecordingIndexEntry } from '../../sensors/types/recording.types';
 import { MainStackParamList } from '../../types/navigation.types';
@@ -23,6 +25,9 @@ interface Result {
   rawRms: number;
   filteredRms: number;
   delayMs: number;
+  acceptedReps: number;
+  rejectedReps: number;
+  rejectionReasons: string;
 }
 
 export function ProcessingLabScreen({ navigation }: Props) {
@@ -59,6 +64,9 @@ export function ProcessingLabScreen({ navigation }: Props) {
       };
       const pipeline = new PreprocessingPipeline(calibrated, configuration);
       const processed = pipeline.process(recording.samples);
+      const profile = EXERCISE_SENSOR_PROFILES[recording.metadata.exerciseId || 'machine-chest-press']
+        ?? EXERCISE_SENSOR_PROFILES['machine-chest-press'];
+      const candidates = segmentRepetitions(processed, profile, calibrated);
       const rms = (values: number[]) => values.length ? Math.sqrt(values.reduce((sum, value) => sum + value * value, 0) / values.length) : 0;
       setResult({
         calibration: `${(calibrated.quality * 100).toFixed(0)}% quality · ${calibrated.observedRateHz.toFixed(1)} Hz${calibrated.axisConfidence !== undefined ? ` · axis ${(calibrated.axisConfidence * 100).toFixed(0)}%` : ''}`,
@@ -69,6 +77,9 @@ export function ProcessingLabScreen({ navigation }: Props) {
         rawRms: rms(recording.samples.map((sample) => sample.acceleration.z - calibration.accelerometerBias.z)),
         filteredRms: rms(processed.map((sample) => sample.primaryAcceleration)),
         delayMs: pipeline.estimatedSegmentationDelayMs,
+        acceptedReps: candidates.filter((candidate) => candidate.accepted).length,
+        rejectedReps: candidates.filter((candidate) => !candidate.accepted).length,
+        rejectionReasons: [...new Set(candidates.flatMap((candidate) => candidate.rejectionReasons))].join(', ') || 'None',
       });
       setMessage(`Analyzed ${entry.exerciseName || entry.recordingId}.`);
     } catch (error) {
@@ -97,6 +108,8 @@ export function ProcessingLabScreen({ navigation }: Props) {
           <Row label="Discontinuities" value={`${result.discontinuities}`} />
           <Row label="Raw / filtered RMS" value={`${result.rawRms.toFixed(3)} / ${result.filteredRms.toFixed(3)}`} />
           <Row label="Estimated delay" value={`${result.delayMs.toFixed(1)} ms`} />
+          <Row label="Accepted / rejected reps" value={`${result.acceptedReps} / ${result.rejectedReps}`} />
+          <Row label="Rejection reasons" value={result.rejectionReasons} />
         </View>}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Recordings</Text>
