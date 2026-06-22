@@ -70,6 +70,7 @@ export interface RepCandidate {
   firstPhase: PhaseWindow;
   turnaround?: PhaseWindow;
   secondPhase?: PhaseWindow;
+  preStartSamples: ProcessedImuSample[];
   samples: ProcessedImuSample[];
   discontinuities: number;
   offAxisRatio: number;

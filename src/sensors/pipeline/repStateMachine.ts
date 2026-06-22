@@ -6,7 +6,7 @@ import { assessRepCandidate } from './repAcceptance';
 
 interface ActiveCandidate {
   id: string; startedAtMs: number; firstDirection: 1 | -1; startingDisplacement: number;
-  samples: ProcessedImuSample[]; features: MotionFeatures[]; discontinuities: number;
+  preStartSamples: ProcessedImuSample[]; samples: ProcessedImuSample[]; features: MotionFeatures[]; discontinuities: number;
   firstPhase: PhaseWindow; turnaround?: PhaseWindow; secondPhase?: PhaseWindow;
 }
 const quaternionAngleDegrees = (a: Quaternion, b: Quaternion) => {
@@ -21,6 +21,7 @@ export class RepStateMachine {
   private startCrossedAt?: number;
   private pendingSamples: ProcessedImuSample[] = [];
   private pendingFeatures: MotionFeatures[] = [];
+  private restSamples: ProcessedImuSample[] = [];
   private stopCrossedAt?: number;
   private refractoryUntil = 0;
   private sequence = 0;
@@ -58,18 +59,22 @@ export class RepStateMachine {
         this.pendingSamples = [];
         this.pendingFeatures = [];
         this.features.dampAtRest();
+        this.restSamples.push(sample);
+        while (this.restSamples.length > 25) this.restSamples.shift();
       }
       if (this.startCrossedAt !== undefined && sample.timestampMs - this.startCrossedAt >= this.profile.motionStartDurationMs && Math.abs(feature.velocityTrend) > 0.01) {
         const firstDirection = feature.velocityTrend >= 0 ? 1 : -1;
         const firstFeature = this.pendingFeatures[0];
         this.active = {
           id: `rep-${++this.sequence}-${this.startCrossedAt}`, startedAtMs: this.startCrossedAt, firstDirection,
-          startingDisplacement: firstFeature.displacementProxy, samples: [...this.pendingSamples], features: [...this.pendingFeatures],
+          startingDisplacement: firstFeature.displacementProxy, preStartSamples: [...this.restSamples],
+          samples: [...this.pendingSamples], features: [...this.pendingFeatures],
           discontinuities: this.pendingSamples.filter((value) => value.discontinuityBefore).length,
           firstPhase: { phase: this.firstPhaseName(), startedAtMs: this.startCrossedAt, endedAtMs: sample.timestampMs, amplitude: 0 },
         };
         this.pendingSamples = [];
         this.pendingFeatures = [];
+        this.restSamples = [];
         this.state = 'FIRST_PHASE';
       }
       return emitted;
@@ -123,7 +128,7 @@ export class RepStateMachine {
     return { state: this.state, phase: this.currentPhase(), thresholds: this.thresholds,
       activeDurationMs: this.active ? timestampMs - this.active.startedAtMs : 0, placementShifted: this.placementShifted };
   }
-  reset(): void { this.state = 'IDLE'; this.active = undefined; this.startCrossedAt = undefined; this.stopCrossedAt = undefined; this.pendingSamples = []; this.pendingFeatures = []; this.placementShifted = false; this.features.reset(); }
+  reset(): void { this.state = 'IDLE'; this.active = undefined; this.startCrossedAt = undefined; this.stopCrossedAt = undefined; this.pendingSamples = []; this.pendingFeatures = []; this.restSamples = []; this.placementShifted = false; this.features.reset(); }
 
   private finish(feature: MotionFeatures, forcedReason?: RepCandidate['rejectionReasons'][number]): RepCandidate {
     const active = this.active!;
@@ -134,7 +139,7 @@ export class RepStateMachine {
       id: active.id, exerciseProfileVersion: this.profile.version, startedAtMs: active.startedAtMs,
       turnaroundAtMs: active.turnaround?.startedAtMs, completedAtMs: feature.timestampMs,
       firstPhase: active.firstPhase, turnaround: active.turnaround, secondPhase: active.secondPhase,
-      samples: active.samples, discontinuities: active.discontinuities, offAxisRatio, amplitude,
+      preStartSamples: active.preStartSamples, samples: active.samples, discontinuities: active.discontinuities, offAxisRatio, amplitude,
       baselineReturnError: Math.abs(feature.displacementProxy - active.startingDisplacement),
     };
     const assessment = assessRepCandidate(base, this.profile, this.calibrationQuality, feature.velocityTrend);
