@@ -1,0 +1,4 @@
+export const DEFAULT_IMU_INTERVAL_MS = 10;
+export const SUPPORTED_IMU_INTERVALS_MS = [10, 20, 50] as const;
+export const DIAGNOSTIC_WINDOW_SIZE = 500;
+export const SENSOR_UI_UPDATE_INTERVAL_MS = 200;

@@ -1,7 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import {
   WorkoutSession,
-  LoggedExercise,
   SetRecord,
 } from "../../types/logging.types";
 
@@ -66,6 +65,30 @@ const activeWorkoutSlice = createSlice({
           }
         }
       }
+    },
+    saveSensorSetResult(
+      state,
+      action: PayloadAction<{ exerciseId: string; setId: string; confirmedReps: number; metrics: import('../../sensors/types/metrics.types').SensorSetMetrics }>,
+    ) {
+      const exercise = state.currentSession?.exercises.find((item) => item.id === action.payload.exerciseId);
+      const set = exercise?.sets.find((item) => item.id === action.payload.setId);
+      if (!set) return;
+      const detected = action.payload.metrics.acceptedReps;
+      set.reps = action.payload.confirmedReps;
+      set.isCompleted = true;
+      set.sensorDetectedReps = detected;
+      set.sensorMetrics = action.payload.metrics;
+      set.repSource = detected === action.payload.confirmedReps ? 'sensor' : 'sensor-corrected';
+      set.manualRepOverride = detected === action.payload.confirmedReps ? undefined : action.payload.confirmedReps;
+    },
+    useManualSetFallback(state, action: PayloadAction<{ exerciseId: string; setId: string }>) {
+      const exercise = state.currentSession?.exercises.find((item) => item.id === action.payload.exerciseId);
+      const set = exercise?.sets.find((item) => item.id === action.payload.setId);
+      if (!set) return;
+      set.repSource = 'manual';
+      set.sensorDetectedReps = undefined;
+      set.manualRepOverride = undefined;
+      set.sensorMetrics = undefined;
     },
     addSet(state, action: PayloadAction<{ exerciseId: string }>) {
       if (state.currentSession) {
@@ -159,7 +182,12 @@ export const {
   removeSet,
   swapExercise,
   removeExercise,
+<<<<<<< HEAD
   setHistory,
   deleteWorkoutFromHistory,
+=======
+  saveSensorSetResult,
+  useManualSetFallback,
+>>>>>>> ce4891e5ba71d1bece96db5077599cdef63ebdd1
 } = activeWorkoutSlice.actions;
 export default activeWorkoutSlice.reducer;

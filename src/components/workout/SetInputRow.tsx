@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   View, 
   Text, 
@@ -15,11 +15,15 @@ interface SetInputRowProps {
   setRecord: SetRecord;
   onUpdate: (weight: number | null, reps: number | null, isCompleted: boolean) => void;
   onDelete: () => void;
+  onUseSensor?: () => void;
 }
 
-export const SetInputRow: React.FC<SetInputRowProps> = ({ setRecord, onUpdate, onDelete }) => {
+export const SetInputRow: React.FC<SetInputRowProps> = ({ setRecord, onUpdate, onDelete, onUseSensor }) => {
   const [weight, setWeight] = useState(setRecord.weight?.toString() || '');
   const [reps, setReps] = useState(setRecord.reps?.toString() || '');
+
+  useEffect(() => { setWeight(setRecord.weight?.toString() ?? ''); }, [setRecord.weight]);
+  useEffect(() => { setReps(setRecord.reps?.toString() ?? ''); }, [setRecord.reps]);
 
   const toggleComplete = () => {
     if (Platform.OS === 'ios' || Platform.OS === 'android') {
@@ -53,6 +57,9 @@ export const SetInputRow: React.FC<SetInputRowProps> = ({ setRecord, onUpdate, o
         <Text style={[styles.setText, setRecord.isCompleted && styles.completedText]}>
           {setRecord.setNumber}
         </Text>
+        {onUseSensor && !setRecord.isCompleted && <TouchableOpacity onPress={onUseSensor} accessibilityLabel="Use phone sensor">
+          <Ionicons name="phone-portrait-outline" size={15} color="#4d8eff" />
+        </TouchableOpacity>}
       </View>
       
       <View style={[styles.cell, { flex: 1.2 }]}>

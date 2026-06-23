@@ -1,6 +1,25 @@
 import { LoginPayload, SignupPayload, User } from '../types/auth.types';
 import { API_URL } from '../config';
 
+export const DEMO_CREDENTIALS = {
+  email: 'demo@fitsense.app',
+  password: 'demo1234',
+} as const;
+
+const createLocalSession = (name: string, email: string) => ({
+  user: {
+    id: `local-${email.toLowerCase()}`,
+    name,
+    email: email.toLowerCase(),
+    createdAt: new Date().toISOString(),
+  },
+  token: `local-dev-${Date.now()}`,
+});
+
+const isNetworkError = (error: unknown) =>
+  error instanceof TypeError ||
+  (error instanceof Error && /failed to fetch|network request failed/i.test(error.message));
+
 export const authService = {
   async login(payload: LoginPayload): Promise<{ user: User; token: string }> {
     try {
@@ -29,6 +48,20 @@ export const authService = {
       };
     } catch (err: any) {
       console.error('Login error:', err);
+
+      if (__DEV__ && isNetworkError(err)) {
+        if (
+          payload.email.toLowerCase() === DEMO_CREDENTIALS.email &&
+          payload.password === DEMO_CREDENTIALS.password
+        ) {
+          return createLocalSession('Demo Athlete', DEMO_CREDENTIALS.email);
+        }
+
+        throw new Error(
+          `Backend unavailable. Use ${DEMO_CREDENTIALS.email} / ${DEMO_CREDENTIALS.password} for local development.`,
+        );
+      }
+
       throw err;
     }
   },
@@ -64,6 +97,11 @@ export const authService = {
       };
     } catch (err: any) {
       console.error('Signup error:', err);
+
+      if (__DEV__ && isNetworkError(err)) {
+        return createLocalSession(payload.name, payload.email);
+      }
+
       throw err;
     }
   },

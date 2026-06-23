@@ -13,7 +13,7 @@ import { AppButton } from '../../components/common/AppButton';
 import { Colors } from '../../constants/colors';
 import { Spacing } from '../../constants/spacing';
 import { AuthStackParamList } from '../../types/navigation.types';
-import { authService } from '../../services/auth.service';
+import { authService, DEMO_CREDENTIALS } from '../../services/auth.service';
 import { setCredentials } from '../../store/slices/authSlice';
 
 type LoginNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Login'>;
@@ -63,6 +63,11 @@ export const LoginScreen = () => {
           <AppText variant="bodyMd" color={Colors.textSecondary} align="center">
             Enter your credentials to access your dashboard.
           </AppText>
+          {__DEV__ ? (
+            <AppText variant="caption" color={Colors.textMuted} align="center" style={styles.demoHint}>
+              Demo: {DEMO_CREDENTIALS.email} / {DEMO_CREDENTIALS.password}
+            </AppText>
+          ) : null}
         </View>
 
         {/* Form */}
@@ -148,6 +153,9 @@ const styles = StyleSheet.create({
   },
   title: {
     marginBottom: Spacing.xs,
+  },
+  demoHint: {
+    marginTop: Spacing.sm,
   },
   formContainer: {
     width: '100%',

@@ -10,9 +10,15 @@ import { CreatePostScreen } from "../screens/community/CreatePostScreen";
 import { UserProfileScreen } from "../screens/community/UserProfileScreen";
 // Activity Screens
 import { ExerciseProgressScreen } from "../screens/activity/ExerciseProgressScreen";
+<<<<<<< HEAD
 // Profile Screens
 import { ProfileScreen } from "../screens/profile/ProfileScreen";
 import { SettingsScreen } from "../screens/profile/SettingsScreen";
+=======
+import { SensorLabScreen } from "../screens/developer/SensorLabScreen";
+import { RecordingsScreen } from "../screens/developer/RecordingsScreen";
+import { ProcessingLabScreen } from "../screens/developer/ProcessingLabScreen";
+>>>>>>> ce4891e5ba71d1bece96db5077599cdef63ebdd1
 
 import { MainStackParamList } from "../types/navigation.types";
 
@@ -39,10 +45,16 @@ export const MainNavigator = () => {
         name="ExerciseProgress"
         component={ExerciseProgressScreen}
       />
+<<<<<<< HEAD
 
       {/* Profile Stack extensions */}
       <Stack.Screen name="Profile" component={ProfileScreen} />
       <Stack.Screen name="Settings" component={SettingsScreen} />
+=======
+      <Stack.Screen name="SensorLab" component={SensorLabScreen} />
+      <Stack.Screen name="Recordings" component={RecordingsScreen} />
+      <Stack.Screen name="ProcessingLab" component={ProcessingLabScreen} />
+>>>>>>> ce4891e5ba71d1bece96db5077599cdef63ebdd1
     </Stack.Navigator>
   );
 };

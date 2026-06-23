@@ -9,7 +9,10 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSMotionUsageDescription": "FitSense uses motion data to validate workout repetition sensing while the Sensor Lab is open."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -21,6 +24,7 @@
       "edgeToEdgeEnabled": true,
       "versionCode": 2,
       "predictiveBackGestureEnabled": false,
+      "permissions": ["android.permission.HIGH_SAMPLING_RATE_SENSORS"],
       "package": "com.abdelkhalek7.gymawya"
     },
     "web": {

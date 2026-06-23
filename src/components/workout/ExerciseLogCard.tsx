@@ -2,7 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
-import { LoggedExercise } from '../../types/logging.types';
+import { LoggedExercise, SetRecord } from '../../types/logging.types';
+import { getExerciseSensorProfile } from '../../sensors/profiles/exerciseProfiles';
 import { SetInputRow } from './SetInputRow';
 import { SwapExerciseModal } from './SwapExerciseModal';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,9 +15,10 @@ interface Props {
   onRemoveSet: (setId: string) => void;
   onSwap: (newExerciseName: string) => void;
   onSkip: () => void;
+  onUseSensor?: (set: SetRecord) => void;
 }
 
-export const ExerciseLogCard: React.FC<Props> = ({ exercise, onUpdateSet, onAddSet, onRemoveSet, onSwap, onSkip }) => {
+export const ExerciseLogCard: React.FC<Props> = ({ exercise, onUpdateSet, onAddSet, onRemoveSet, onSwap, onSkip, onUseSensor }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
   
@@ -86,6 +88,7 @@ export const ExerciseLogCard: React.FC<Props> = ({ exercise, onUpdateSet, onAddS
             setRecord={set}
             onUpdate={(weight, reps, isCompleted) => onUpdateSet(set.id, weight, reps, isCompleted)}
             onDelete={() => onRemoveSet(set.id)}
+            onUseSensor={getExerciseSensorProfile(exercise.exerciseId) && onUseSensor ? () => onUseSensor(set) : undefined}
           />
         ))}
       </View>
