@@ -24,6 +24,8 @@ import { SessionTimer } from "../../components/workout/SessionTimer";
 import { ExerciseLogCard } from "../../components/workout/ExerciseLogCard";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
+import { SensorSetModal } from '../../components/workout/SensorSetModal';
+import type { SensorSetTarget } from '../../features/sensor-session/sensorSession.types';
 
 export const ActiveWorkoutScreen = ({ navigation }: any) => {
   const dispatch = useDispatch();
@@ -32,6 +34,7 @@ export const ActiveWorkoutScreen = ({ navigation }: any) => {
   );
   const [isActive, setIsActive] = useState(true);
   const flatListRef = useRef<FlatList>(null);
+  const [sensorTarget, setSensorTarget] = useState<SensorSetTarget | null>(null);
 
   useEffect(() => {
     if (!session) {
@@ -154,9 +157,16 @@ export const ActiveWorkoutScreen = ({ navigation }: any) => {
                 ]
               );
             }}
+            onUseSensor={(set) => setSensorTarget({
+              exerciseId: item.id, setId: set.id, profileId: item.exerciseId,
+              placementProfileId: 'phone-armband',
+              enteredWeightKg: set.weight === null ? null : set.weight / 2.2046226218,
+              setType: set.setType ?? 'working',
+            })}
           />
         )}
       />
+      <SensorSetModal visible={sensorTarget !== null} target={sensorTarget} onClose={() => setSensorTarget(null)} />
     </SafeAreaView>
   );
 };

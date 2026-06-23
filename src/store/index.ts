@@ -6,6 +6,7 @@ import communityReducer from "./slices/communitySlice";
 import aiReducer from "./slices/aiSlice";
 import activityReducer from "./slices/activitySlice";
 import activeWorkoutReducer from "./slices/activeWorkoutSlice";
+import sensorSessionReducer from '../features/sensor-session/sensorSessionSlice';
 import { baseApi } from "./api/baseApi";
 import { workoutPersistenceMiddleware } from "./middleware/workoutPersistence";
 import { authPersistenceMiddleware } from "./middleware/authPersistence";
@@ -18,6 +19,7 @@ const rootReducer = combineReducers({
   ai: aiReducer,
   activity: activityReducer,
   activeWorkout: activeWorkoutReducer,
+  sensorSession: sensorSessionReducer,
   [baseApi.reducerPath]: baseApi.reducer,
 });
 

@@ -1,9 +1,16 @@
+import type { SensorSetMetrics } from '../sensors/types/metrics.types';
+
 export interface SetRecord {
   id: string;
   setNumber: number;
   weight: number | null;
   reps: number | null;
   isCompleted: boolean;
+  setType?: 'warmup' | 'working' | 'drop' | 'failure';
+  repSource?: 'manual' | 'sensor' | 'sensor-corrected';
+  sensorDetectedReps?: number;
+  manualRepOverride?: number;
+  sensorMetrics?: SensorSetMetrics;
 }
 
 export interface LoggedExercise {
