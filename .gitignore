@@ -45,4 +45,3 @@ app-example
 /android
 /stitch_fitsense_ai_performance_tracker
 .env
-.gitignore

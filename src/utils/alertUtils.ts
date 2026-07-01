@@ -38,6 +38,20 @@ export const Alert = {
         return;
       }
 
+      if (buttons.length > 2) {
+        const optionsList = buttons.map((b, i) => `${i + 1}: ${b.text || 'Option'}`).join('\n');
+        const choice = window.prompt(`${displayMessage}\n\nSelect an option:\n${optionsList}`);
+        if (choice !== null) {
+          const idx = parseInt(choice, 10) - 1;
+          if (idx >= 0 && idx < buttons.length) {
+            buttons[idx].onPress?.();
+            return;
+          }
+        }
+        options?.onDismiss?.();
+        return;
+      }
+
       // Map cancel and confirm styles for web confirm dialogs
       const cancelButton = buttons.find(b => b.style === 'cancel');
       const confirmButton = buttons.find(b => b.style !== 'cancel') || buttons[0];
@@ -48,10 +62,6 @@ export const Alert = {
       } else {
         if (cancelButton) {
           cancelButton.onPress?.();
-        } else {
-          // If no cancel button is explicitly marked, but user clicked "Cancel" on browser prompt
-          // and we have multiple buttons, we can trigger the non-confirm buttons if applicable,
-          // or do nothing.
         }
       }
     } else {

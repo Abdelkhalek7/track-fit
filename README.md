@@ -9,7 +9,7 @@ For complete Windows and physical-phone instructions, read [START_PROJECT_WINDOW
 Quick start from PowerShell:
 
 ```powershell
-cd C:\Users\Mohamed\Documents\trackfit
+cd /path/to/gymawya
 npm install
 npx expo start --lan --clear
 ```

@@ -5,19 +5,31 @@
   },
   "build": {
     "preview": {
-    "android": {
-      "buildType": "apk"
-    }
-  },
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://track-fit-server.vercel.app/api"
+      }
+    },
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://track-fit-server.vercel.app/api"
+      }
     },
     "preview2": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://track-fit-server.vercel.app/api"
+      }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://track-fit-server.vercel.app/api"
+      }
     }
   },
   "submit": {
