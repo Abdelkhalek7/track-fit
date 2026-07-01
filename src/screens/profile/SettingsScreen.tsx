@@ -126,7 +126,7 @@ export const SettingsScreen = () => {
               try {
                 await AsyncStorage.removeItem('@fit_app/food_search_cache');
                 setIsClearing(false);
-                Alert.alert('Storage Freed', 'Successfully cleared 1.4 MB of temporary cached storage.');
+                Alert.alert('Storage Freed', 'Successfully cleared temporary cache.');
               } catch {
                 setIsClearing(false);
                 Alert.alert('Storage Freed', 'Successfully cleared temporary cache.');
@@ -227,28 +227,7 @@ export const SettingsScreen = () => {
         </View>
 
         {/* Sync & Integrations */}
-        <Text style={styles.sectionTitle}>SYNCHRONIZATION</Text>
-        <View style={styles.card}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingLeft}>
-              <View style={[styles.iconContainer, { backgroundColor: Colors.warning + '1A' }]}>
-                <FontAwesome5 name="google" size={16} color={Colors.warning} />
-              </View>
-              <View>
-                <Text style={styles.settingLabel}>Google Fit</Text>
-                <Text style={styles.settingSub}>Sync steps & energy automatically</Text>
-              </View>
-            </View>
-            <Switch
-              value={syncGoogleFit}
-              onValueChange={handleToggleGoogleFit}
-              trackColor={{ false: Colors.border, true: Colors.primary }}
-              thumbColor={Platform.OS === 'ios' ? '#fff' : Colors.primary}
-            />
-          </View>
-        </View>
-
-        {/* Appearance & Language */}
+        {/* Appearance & Preferences */}
         <Text style={styles.sectionTitle}>APP PREFERENCES</Text>
         <View style={styles.card}>
           <View style={styles.settingRow}>
@@ -261,42 +240,8 @@ export const SettingsScreen = () => {
                 <Text style={styles.settingSub}>Optimized for AMOLED panels</Text>
               </View>
             </View>
-            <Switch
-              value={darkMode}
-              onValueChange={handleDarkModeToggle}
-              trackColor={{ false: Colors.border, true: Colors.primary }}
-              thumbColor={Platform.OS === 'ios' ? '#fff' : Colors.primary}
-            />
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={[styles.settingRow, { alignItems: 'flex-start' }]}>
-            <View style={styles.settingLeft}>
-              <View style={[styles.iconContainer, { backgroundColor: '#14B8A61A' }]}>
-                <Ionicons name="language" size={18} color="#14B8A6" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.settingLabel}>App Language</Text>
-                <Text style={styles.settingSub}>Select default display translation</Text>
-              </View>
-            </View>
-
-            <View style={styles.languageSelectRow}>
-              <TouchableOpacity
-                style={[styles.langBtn, language === 'en' && styles.langBtnActive]}
-                onPress={() => handleLanguageChange('en')}
-                activeOpacity={0.7}
-              >
-                <Text style={[styles.langBtnText, language === 'en' && styles.langBtnTextActive]}>EN</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.langBtn, language === 'ar' && styles.langBtnActive]}
-                onPress={() => handleLanguageChange('ar')}
-                activeOpacity={0.7}
-              >
-                <Text style={[styles.langBtnText, language === 'ar' && styles.langBtnTextActive]}>AR</Text>
-              </TouchableOpacity>
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>AMOLED</Text>
             </View>
           </View>
         </View>
@@ -521,5 +466,16 @@ const styles = StyleSheet.create({
     color: Colors.textMuted,
     fontSize: 11,
     fontWeight: '500',
+  },
+  badge: {
+    backgroundColor: '#8B5CF620',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  badgeText: {
+    color: '#8B5CF6',
+    fontSize: 11,
+    fontWeight: '800',
   },
 });
