@@ -3,31 +3,24 @@ import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
-import { addPost } from '../../store/slices/communitySlice';
-import { Post } from '../../types/community.types';
+import { createPostAsync } from '../../store/slices/communitySlice';
 import { Colors } from '../../constants/colors';
 import { MaterialIcons } from '@expo/vector-icons';
+import { AppDispatch } from '../../store';
 
 export const CreatePostScreen = () => {
   const navigation = useNavigation();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const [content, setContent] = useState('I just hit a new PR on Bench Press!');
   const [weight, setWeight] = useState('100');
   const [reps, setReps] = useState('6');
 
   const handlePost = () => {
-    const newPost: Post = {
-      id: `p_${Date.now()}`,
-      author: { id: 'me', name: 'User' },
+    dispatch(createPostAsync({
       type: 'pr',
       content,
       prDetail: { exercise: 'Bench Press', weightKg: Number(weight), reps: Number(reps) },
-      likeCount: 0,
-      commentCount: 0,
-      likedByMe: false,
-      createdAt: 'Just now'
-    };
-    dispatch(addPost(newPost));
+    }));
     navigation.goBack();
   };
 
@@ -98,8 +91,7 @@ const styles = StyleSheet.create({
   },
   header: {
     padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    backgroundColor: Colors.surface,
   },
   backButton: {
     flexDirection: 'row',
@@ -120,9 +112,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   textInput: {
-    backgroundColor: Colors.surface,
-    borderColor: Colors.border,
-    borderWidth: 1,
+    backgroundColor: Colors.surfaceAlt,
     borderRadius: 12,
     padding: 16,
     color: Colors.textPrimary,
@@ -135,10 +125,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceAlt,
     padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.surfaceAlt,
+    borderRadius: 8,
+    marginBottom: 8,
   },
   fieldLabel: {
     color: Colors.textPrimary,
@@ -160,9 +150,7 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 24,
     padding: 16,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: Colors.border,
+    backgroundColor: Colors.surfaceAlt,
     borderRadius: 8,
     justifyContent: 'center',
   },

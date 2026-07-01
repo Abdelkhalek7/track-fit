@@ -14,7 +14,7 @@ export const StatsCard = ({ items }: StatsCardProps) => {
   return (
     <View style={styles.container}>
       {items.map((item, index) => (
-        <View key={index} style={[styles.statBox, index > 0 && styles.borderLeft]}>
+        <View key={index} style={styles.statBox}>
           <Text style={styles.label}>{item.label}</Text>
           <Text style={styles.value}>
             {item.value} {item.subLabel && <Text style={styles.subLabel}>{item.subLabel}</Text>}
@@ -28,19 +28,16 @@ export const StatsCard = ({ items }: StatsCardProps) => {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    backgroundColor: '#1E2A3A',
-    gap: 1,
+    backgroundColor: Colors.transparent || 'transparent',
+    gap: 12,
   },
   statBox: {
     flex: 1,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceAlt || '#1C2333',
+    borderRadius: 8,
     padding: 16,
     flexDirection: 'column',
     gap: 4,
-  },
-  borderLeft: {
-    borderLeftWidth: 1,
-    borderLeftColor: '#1E2A3A',
   },
   label: {
     color: Colors.textSecondary,

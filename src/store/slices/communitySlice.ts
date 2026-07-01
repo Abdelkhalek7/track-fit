@@ -1,5 +1,6 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Post, Comment } from '../../types/community.types';
+import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit';
+import { Post, Comment, CommunityUser } from '../../types/community.types';
+import { communityService, UserProfileResponse } from '../../services/community.service';
 
 export interface CommunityState {
   feed: Post[];
@@ -13,50 +14,115 @@ export interface CommunityState {
     comments: Comment[];
     isLoading: boolean;
   } | null;
+  activeUserProfile: {
+    user: (CommunityUser & {
+      totalVolumeKg: number;
+      bestLift: { weightKg: number; reps: number; exercise: string } | null;
+      followersCount: number;
+    }) | null;
+    posts: Post[];
+    isLoading: boolean;
+  } | null;
   myStats: {
     totalVolumeKg: number;
     bestLift: { weightKg: number; reps: number; exercise: string } | null;
   };
 }
 
-const DUMMY_POSTS: Post[] = [
-  {
-    id: 'p1',
-    author: { id: 'u2', name: 'Daniel Jones', avatarUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCbT6e-pM8hLKZV4FHy9moQv_wsU9-BPBEhWT8_VV5VqwvItz3yxIjRFj2UzFcflpzigun9jfKq8DjSwwJ4dpsodEQBNcSTv55zxyOAjC8yAZd0S-f5ifPhc6S9JTE1S5QEq9L0mkYHwHr1VvFeaMwj7jukCT2w-kw64TW7rcB0pKE9Tt0jn7CNf1oEwBS08HJcffv2uEokG_gXNmiLk2ahQ0Ezr2Qk4hB5LRbZyuTwPY22kUKchI-0BthnQjr58KbahMVIRAU4wuQ' },
-    type: 'pr',
-    content: 'Bench Press - Finally hit the milestone!',
-    prDetail: { exercise: 'Bench Press', weightKg: 100, reps: 6 },
-    imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDMjVWzDSvuCVdoRO2x4sqwHI6Mp6QulQ9hMyLBmockl4FaXoYI5VClCrwVVWcbEmU5YoZdiY1cIVtbgJLyhsK1_PrEHWJlJ_YR20-OmsDwhLZUkYBsfb2Y4pNycaVrwzI5Qn6NjA2ZDAmn3h40sxEM0Rh3gIUPf2eU1jbE3sTkLPRR4W00Pas0VARDKFF-ulOXprelZcFlrE7eEiRwbA0ciyKpZw-MuOtyIKKlsmFiqpRHe3J4C8UFsjp2-dkcRDnBFYqEH0nlyNk',
-    likeCount: 98,
-    commentCount: 5,
-    likedByMe: true,
-    createdAt: '2 HOURS AGO'
-  },
-  {
-    id: 'p2',
-    author: { id: 'u3', name: 'Sarah Connor' },
-    type: 'workout_complete',
-    content: 'Volume was insane today. 15,000kg total moved. Leg Day Crusher.',
-    likeCount: 12,
-    commentCount: 0,
-    likedByMe: false,
-    createdAt: '5 HOURS AGO'
-  }
-];
-
 const initialState: CommunityState = {
-  feed: DUMMY_POSTS,
+  feed: [],
   isLoading: false,
   isRefreshing: false,
   nextCursor: null,
   hasMore: false,
   error: null,
   activePostComments: null,
+  activeUserProfile: null,
   myStats: {
     totalVolumeKg: 12500,
     bestLift: { weightKg: 50, reps: 8, exercise: 'BB Curls' }
   }
 };
+
+export const fetchFeed = createAsyncThunk(
+  'community/fetchFeed',
+  async (_, { rejectWithValue }) => {
+    try {
+      return await communityService.getFeed();
+    } catch (err: any) {
+      return rejectWithValue(err.message || 'Failed to fetch feed.');
+    }
+  }
+);
+
+export const createPostAsync = createAsyncThunk(
+  'community/createPost',
+  async (
+    postData: {
+      type: 'pr' | 'workout_complete' | 'milestone' | 'general';
+      content: string;
+      prDetail?: { exercise: string; weightKg: number; reps: number };
+      imageUrl?: string;
+    },
+    { rejectWithValue }
+  ) => {
+    try {
+      return await communityService.createPost(postData);
+    } catch (err: any) {
+      return rejectWithValue(err.message || 'Failed to create post.');
+    }
+  }
+);
+
+export const toggleLikeAsync = createAsyncThunk(
+  'community/toggleLike',
+  async (postId: string, { rejectWithValue }) => {
+    try {
+      await communityService.toggleLikePost(postId);
+      return postId;
+    } catch (err: any) {
+      return rejectWithValue(err.message || 'Failed to toggle like.');
+    }
+  }
+);
+
+export const fetchCommentsAsync = createAsyncThunk(
+  'community/fetchComments',
+  async (postId: string, { rejectWithValue }) => {
+    try {
+      const comments = await communityService.getComments(postId);
+      return { postId, comments };
+    } catch (err: any) {
+      return rejectWithValue(err.message || 'Failed to fetch comments.');
+    }
+  }
+);
+
+export const addCommentAsync = createAsyncThunk(
+  'community/addComment',
+  async (
+    { postId, content }: { postId: string; content: string },
+    { rejectWithValue }
+  ) => {
+    try {
+      const comment = await communityService.addComment(postId, content);
+      return { postId, comment };
+    } catch (err: any) {
+      return rejectWithValue(err.message || 'Failed to add comment.');
+    }
+  }
+);
+
+export const fetchUserProfileAsync = createAsyncThunk(
+  'community/fetchUserProfile',
+  async (userId: string, { rejectWithValue }) => {
+    try {
+      return await communityService.getUserProfile(userId);
+    } catch (err: any) {
+      return rejectWithValue(err.message || 'Failed to fetch user profile.');
+    }
+  }
+);
 
 const communitySlice = createSlice({
   name: 'community',
@@ -71,6 +137,18 @@ const communitySlice = createSlice({
         } else {
           post.likeCount += 1;
           post.likedByMe = true;
+        }
+      }
+      if (state.activeUserProfile) {
+        const userPost = state.activeUserProfile.posts.find(p => p.id === action.payload);
+        if (userPost) {
+          if (userPost.likedByMe) {
+            userPost.likeCount -= 1;
+            userPost.likedByMe = false;
+          } else {
+            userPost.likeCount += 1;
+            userPost.likedByMe = true;
+          }
         }
       }
     },
@@ -91,6 +169,74 @@ const communitySlice = createSlice({
       const post = state.feed.find(p => p.id === action.payload.postId);
       if (post) post.commentCount += 1;
     }
+  },
+  extraReducers: (builder) => {
+    builder
+      // fetchFeed
+      .addCase(fetchFeed.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchFeed.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.feed = action.payload;
+      })
+      .addCase(fetchFeed.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // createPostAsync
+      .addCase(createPostAsync.fulfilled, (state, action) => {
+        state.feed.unshift(action.payload);
+      })
+      // toggleLikeAsync
+      .addCase(toggleLikeAsync.fulfilled, (state, action) => {
+        // Backend confirm
+      })
+      // fetchCommentsAsync
+      .addCase(fetchCommentsAsync.pending, (state) => {
+        state.activePostComments = {
+          postId: '',
+          comments: [],
+          isLoading: true
+        };
+      })
+      .addCase(fetchCommentsAsync.fulfilled, (state, action) => {
+        state.activePostComments = {
+          postId: action.payload.postId,
+          comments: action.payload.comments,
+          isLoading: false
+        };
+      })
+      // addCommentAsync
+      .addCase(addCommentAsync.fulfilled, (state, action) => {
+        const { postId, comment } = action.payload;
+        if (state.activePostComments?.postId === postId) {
+          state.activePostComments.comments.push(comment);
+        }
+        const post = state.feed.find(p => p.id === postId);
+        if (post) post.commentCount += 1;
+      })
+      // fetchUserProfileAsync
+      .addCase(fetchUserProfileAsync.pending, (state) => {
+        state.activeUserProfile = {
+          user: null,
+          posts: [],
+          isLoading: true
+        };
+      })
+      .addCase(fetchUserProfileAsync.fulfilled, (state, action) => {
+        state.activeUserProfile = {
+          user: action.payload.user,
+          posts: action.payload.posts,
+          isLoading: false
+        };
+      })
+      .addCase(fetchUserProfileAsync.rejected, (state) => {
+        if (state.activeUserProfile) {
+          state.activeUserProfile.isLoading = false;
+        }
+      });
   }
 });
 

@@ -90,8 +90,6 @@ export const PostCard = ({ post, onLike, onComment, onUserPress, onShare }: Post
 const styles = StyleSheet.create({
   container: {
     backgroundColor: Colors.surface,
-    borderColor: Colors.border,
-    borderWidth: 1,
     borderRadius: 12,
     marginBottom: 16,
     overflow: 'hidden',
@@ -101,8 +99,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    backgroundColor: Colors.surfaceAlt,
   },
   authorRow: {
     flexDirection: 'row',
@@ -113,16 +110,12 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   avatarPlaceholder: {
     width: 40,
     height: 40,
     borderRadius: 20,
     backgroundColor: Colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   authorName: {
     color: Colors.textPrimary,
@@ -213,8 +206,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 16,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    backgroundColor: Colors.surfaceAlt,
   },
   actionsLeft: {
     flexDirection: 'row',

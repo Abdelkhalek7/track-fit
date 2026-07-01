@@ -1,15 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, KeyboardAvoidingView, Platform, TouchableOpacity, Text } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, StyleSheet, KeyboardAvoidingView, Platform, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../store';
-import { toggleLike, addComment } from '../../store/slices/communitySlice';
+import { RootState, AppDispatch } from '../../store';
+import { toggleLike, fetchCommentsAsync, addCommentAsync, toggleLikeAsync } from '../../store/slices/communitySlice';
 import { PostCard } from '../../components/community/PostCard';
 import { CommentList } from '../../components/community/CommentList';
 import { CommentInput } from '../../components/community/CommentInput';
 import { Colors } from '../../constants/colors';
-import { Comment } from '../../types/community.types';
 import { MaterialIcons } from '@expo/vector-icons';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { MainStackParamList } from '../../types/navigation.types';
@@ -17,39 +16,39 @@ import { MainStackParamList } from '../../types/navigation.types';
 export const PostDetailScreen = () => {
   const route = useRoute<any>();
   const navigation = useNavigation<NativeStackNavigationProp<MainStackParamList>>();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
 
-  const { postId } = route.params;
-  const { feed } = useSelector((state: RootState) => state.community);
+  const { postId } = route.params || {};
+  const { feed, activePostComments } = useSelector((state: RootState) => state.community);
   const post = feed.find(p => p.id === postId);
 
-  // Fallback state if Redux slice doesn't hold mock comments list deep yet
-  const [localComments, setLocalComments] = useState<Comment[]>([
-    {
-      id: 'c1',
-      author: { id: 'u4', name: 'User 1' },
-      content: 'Great job! Keep pushing 💪',
-      likeCount: 3,
-      createdAt: '2h ago'
-    },
-    {
-      id: 'c2',
-      author: { id: 'u5', name: 'User 2' },
-      content: 'What program are you on?',
-      likeCount: 1,
-      createdAt: '1h ago'
+  useEffect(() => {
+    if (postId) {
+      dispatch(fetchCommentsAsync(postId));
     }
-  ]);
+  }, [dispatch, postId]);
 
   if (!post) {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <Text style={{ color: 'white' }}>Post not found.</Text>
+        <View style={styles.headerBar}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <MaterialIcons name="arrow-back" size={24} color={Colors.textPrimary} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Post</Text>
+          <View style={{ width: 24 }} />
+        </View>
+        <View style={styles.center}>
+          <Text style={{ color: 'white' }}>Post not found.</Text>
+        </View>
       </SafeAreaView>
     );
   }
 
-  const handleLike = (id: string) => dispatch(toggleLike(id));
+  const handleLike = (id: string) => {
+    dispatch(toggleLike(id));
+    dispatch(toggleLikeAsync(id));
+  };
 
   const handleUserPress = (userId: string) => {
     navigation.navigate('UserProfile', { userId });
@@ -60,17 +59,9 @@ export const PostDetailScreen = () => {
   };
 
   const handleAddComment = (text: string) => {
-    const newComment: Comment = {
-      id: `c_${Date.now()}`,
-      author: { id: 'me', name: 'Current User' }, // Mock current user
-      content: text,
-      likeCount: 0,
-      createdAt: 'Just now'
-    };
-
-    // Optimistic custom handle since we mock API
-    setLocalComments([...localComments, newComment]);
-    dispatch(addComment({ postId: post.id, comment: newComment }));
+    if (postId) {
+      dispatch(addCommentAsync({ postId, content: text }));
+    }
   };
 
   const renderHeader = () => (
@@ -82,6 +73,9 @@ export const PostDetailScreen = () => {
       onShare={handleShare}
     />
   );
+
+  const comments = (activePostComments && activePostComments.postId === postId) ? activePostComments.comments : [];
+  const commentsLoading = activePostComments?.isLoading || false;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -98,20 +92,26 @@ export const PostDetailScreen = () => {
         </View>
 
         <View style={styles.flexContent}>
-          <CommentList
-            comments={localComments}
-            headerComponent={
-              <View style={styles.sectionPadding}>
-                {renderHeader()}
-                <Text style={styles.commentsTitle}>
-                  Comments ({localComments.length})
-                </Text>
-              </View>
-            }
-          />
+          {commentsLoading ? (
+            <View style={styles.center}>
+              <ActivityIndicator size="large" color={Colors.primary} />
+            </View>
+          ) : (
+            <CommentList
+              comments={comments}
+              headerComponent={
+                <View style={styles.sectionPadding}>
+                  {renderHeader()}
+                  <Text style={styles.commentsTitle}>
+                    Comments ({comments.length})
+                  </Text>
+                </View>
+              }
+            />
+          )}
         </View>
 
-        <CommentInput onSubmit={handleAddComment} />
+        <CommentInput onSubmit={handleAddComment} isLoading={commentsLoading} />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -130,8 +130,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    backgroundColor: Colors.surface,
   },
   headerTitle: {
     color: Colors.textPrimary,
@@ -150,5 +149,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 8,
     marginBottom: 8,
+  },
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
   },
 });

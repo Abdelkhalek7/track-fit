@@ -1,25 +1,36 @@
-import React from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { MainStackParamList } from '../../types/navigation.types';
 import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../store';
-import { toggleLike } from '../../store/slices/communitySlice';
+import { RootState, AppDispatch } from '../../store';
+import { toggleLike, fetchFeed, toggleLikeAsync } from '../../store/slices/communitySlice';
 import { PostCard } from '../../components/community/PostCard';
 import { StatsCard } from '../../components/community/StatsCard';
 import { Colors } from '../../constants/colors';
 
 export const CommunityScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<MainStackParamList>>();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
 
-  const { feed, myStats } = useSelector((state: RootState) => state.community);
+  const { feed, myStats, isLoading } = useSelector((state: RootState) => state.community);
+
+  useEffect(() => {
+    dispatch(fetchFeed());
+  }, [dispatch]);
+
+  const handleRefresh = () => {
+    dispatch(fetchFeed());
+  };
 
   const handleLike = (postId: string) => {
+    // Optimistic local state update
     dispatch(toggleLike(postId));
+    // Backend API update
+    dispatch(toggleLikeAsync(postId));
   };
 
   const handleComment = (postId: string) => {
@@ -43,7 +54,7 @@ export const CommunityScreen = () => {
       <View style={styles.statsWrapper}>
         <StatsCard
           items={[
-            { label: 'BEG. UUMT', value: `${myStats.totalVolumeKg.toLocaleString()}`, subLabel: 'kg' },
+            { label: 'TOTAL VOLUME', value: `${myStats.totalVolumeKg.toLocaleString()}`, subLabel: 'kg' },
             { label: 'BEST LIFT', value: `${myStats.bestLift?.weightKg}kg`, subLabel: `× ${myStats.bestLift?.reps}` }
           ]}
         />
@@ -68,6 +79,14 @@ export const CommunityScreen = () => {
         ListHeaderComponent={renderHeader}
         contentContainerStyle={styles.listContainer}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isLoading}
+            onRefresh={handleRefresh}
+            tintColor={Colors.primary}
+            colors={[Colors.primary]}
+          />
+        }
       />
 
       <TouchableOpacity
@@ -87,7 +106,7 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     padding: 16,
-    paddingBottom: 100, // accommodate FAR/TabBars
+    paddingBottom: 100, // accommodate FAB/TabBars
   },
   headerContainer: {
     marginBottom: 24,
@@ -107,8 +126,7 @@ const styles = StyleSheet.create({
   statsWrapper: {
     borderRadius: 12,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
   },
   fab: {
     position: 'absolute',
