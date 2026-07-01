@@ -21,12 +21,15 @@ import { AppText } from '../../components/common/AppText';
 import { AppButton } from '../../components/common/AppButton';
 import { updateDietPlan, resetOnboarding, completeOnboarding } from '../../store/slices/nutritionSlice';
 import { DietPlan, NutritionUserProfile } from '../../types/nutrition.types';
+import { useAuth } from '../../hooks/useAuth';
+import { onboardingService } from '../../services/onboarding.service';
 
 const NUTRITION_CONFIG_KEY = '@fit_app/user_nutrition';
 
 export const DietPlanScreen = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
+  const { token } = useAuth();
   const { dietPlan, userProfile } = useSelector((state: RootState) => state.nutrition);
 
   // --- Target States ---
@@ -154,6 +157,13 @@ export const DietPlanScreen = () => {
       };
 
       await AsyncStorage.setItem(NUTRITION_CONFIG_KEY, JSON.stringify(config));
+      if (token) {
+        try {
+          await onboardingService.saveNutritionConfig(token, config);
+        } catch (serverErr) {
+          console.warn('Failed to save nutrition config to server, saved locally:', serverErr);
+        }
+      }
       // Dispatch update to Redux
       dispatch(completeOnboarding({ userProfile: updatedProfile, dietPlan: updatedPlan }));
 

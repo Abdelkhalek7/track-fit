@@ -507,7 +507,7 @@ export const LogMealScreen = () => {
               ) : search.trim() !== '' ? (
                 <View style={styles.noResultsBox}>
                   <MaterialCommunityIcons name="cloud-search-outline" size={40} color={Colors.textMuted} />
-                  <Text style={styles.noResultsText}>No foods found matching "{search}"</Text>
+                  <Text style={styles.noResultsText}>No foods found matching &quot;{search}&quot;</Text>
                   <Text style={styles.noResultsSub}>Double check spelling or add a Custom Food below.</Text>
                 </View>
               ) : null}
@@ -759,7 +759,7 @@ export const LogMealScreen = () => {
                   <View style={styles.laserLine} />
                 </View>
                 <Text style={styles.reticleInstructions}>
-                  Center the food item's barcode within the frame to scan automatically.
+                  Center the food item&apos;s barcode within the frame to scan automatically.
                 </Text>
               </View>
             </View>

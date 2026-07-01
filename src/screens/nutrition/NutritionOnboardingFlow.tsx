@@ -207,7 +207,7 @@ export const NutritionOnboardingFlow: React.FC<OnboardingFlowProps> = ({ onCompl
         Fuel Your Performance
       </AppText>
       <AppText variant="bodyLg" color={Colors.textSecondary} align="center" style={styles.subtitle}>
-        Let's build a personalized nutrition and diet plan to help you track your calories, reach your goals, and perform at your best.
+        Let&apos;s build a personalized nutrition and diet plan to help you track your calories, reach your goals, and perform at your best.
       </AppText>
       <View style={styles.benefitContainer}>
         <View style={styles.benefitItem}>
@@ -577,7 +577,7 @@ export const NutritionOnboardingFlow: React.FC<OnboardingFlowProps> = ({ onCompl
 
         <View style={styles.card}>
           <AppText variant="caption" color={Colors.textSecondary} style={{ fontStyle: 'italic', textAlign: 'center', lineHeight: 18 }}>
-            "A high-protein macro split fuels protein synthesis and recovery, while fats maintain hormone balance, and carbs fuel high-intensity strength training."
+            &quot;A high-protein macro split fuels protein synthesis and recovery, while fats maintain hormone balance, and carbs fuel high-intensity strength training.&quot;
           </AppText>
         </View>
 
