@@ -14,6 +14,7 @@ const createLocalSession = (name: string, email: string) => ({
     createdAt: new Date().toISOString(),
   },
   token: `local-dev-${Date.now()}`,
+  refreshToken: `local-dev-refresh-${Date.now()}`,
 });
 
 const isNetworkError = (error: unknown) =>
@@ -21,7 +22,7 @@ const isNetworkError = (error: unknown) =>
   (error instanceof Error && /failed to fetch|network request failed/i.test(error.message));
 
 export const authService = {
-  async login(payload: LoginPayload): Promise<{ user: User; token: string }> {
+  async login(payload: LoginPayload): Promise<{ user: User; token: string; refreshToken: string }> {
     try {
       const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
@@ -45,6 +46,7 @@ export const authService = {
           createdAt: data.user.createdAt || new Date().toISOString(),
         },
         token: data.token,
+        refreshToken: data.refreshToken,
       };
     } catch (err: any) {
       console.error('Login error:', err);
@@ -66,7 +68,7 @@ export const authService = {
     }
   },
 
-  async signup(payload: SignupPayload): Promise<{ user: User; token: string }> {
+  async signup(payload: SignupPayload): Promise<{ user: User; token: string; refreshToken: string }> {
     try {
       const response = await fetch(`${API_URL}/auth/signup`, {
         method: 'POST',
@@ -94,6 +96,7 @@ export const authService = {
           createdAt: data.user.createdAt || new Date().toISOString(),
         },
         token: data.token,
+        refreshToken: data.refreshToken,
       };
     } catch (err: any) {
       console.error('Signup error:', err);

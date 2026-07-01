@@ -54,7 +54,11 @@ export const SignupScreen = () => {
     try {
       const response = await authService.signup({ name, email, password });
       // Save to redux state -> triggers AppNavigator to show TabNavigator
-      dispatch(setCredentials({ user: response.user, token: response.token }));
+      dispatch(setCredentials({
+        user: response.user,
+        token: response.token,
+        refreshToken: response.refreshToken
+      }));
     } catch (err: any) {
       setError(err.message || 'Signup failed.');
     } finally {
