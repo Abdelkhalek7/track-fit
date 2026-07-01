@@ -167,7 +167,7 @@ export const WorkoutScreen = () => {
         <View style={styles.center}>
           <MaterialCommunityIcons name="calendar-clock" size={52} color={Colors.textMuted} />
           <Text style={styles.emptyTitle}>Future date</Text>
-          <Text style={styles.emptySub}>You can't log workouts for future dates.</Text>
+          <Text style={styles.emptySub}>You can&apos;t log workouts for future dates.</Text>
         </View>
 
       ) : currentLog ? (
@@ -200,7 +200,7 @@ export const WorkoutScreen = () => {
       ) : isToday ? (
         // ─── Today — no group selected yet: show group picker ────────────────
         <ScrollView contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
-          <Text style={styles.pickPrompt}>Select today's workout group:</Text>
+          <Text style={styles.pickPrompt}>Select today&apos;s workout group:</Text>
 
           {groups.length === 0 ? (
             <View style={styles.center}>

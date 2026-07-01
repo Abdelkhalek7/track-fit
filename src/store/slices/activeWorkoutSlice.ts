@@ -182,12 +182,9 @@ export const {
   removeSet,
   swapExercise,
   removeExercise,
-<<<<<<< HEAD
   setHistory,
   deleteWorkoutFromHistory,
-=======
   saveSensorSetResult,
   useManualSetFallback,
->>>>>>> ce4891e5ba71d1bece96db5077599cdef63ebdd1
 } = activeWorkoutSlice.actions;
 export default activeWorkoutSlice.reducer;

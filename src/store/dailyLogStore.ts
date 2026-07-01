@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DailyWorkoutLog, DailySetRecord, DailyLoggedExercise } from '../types/dailyLog.types';
 import { WorkoutGroup } from '../features/onboarding/split/types/splitOnboarding.types';
+import { store } from './index';
+import { workoutsService } from '../services/workouts.service';
 
 const STORAGE_KEY = '@gymawya/daily_logs';
 const DEFAULT_SETS = 3;
@@ -21,7 +23,7 @@ interface DailyLogStore {
   logs: Record<string, DailyWorkoutLog>; // keyed by "YYYY-MM-DD"
   isLoaded: boolean;
 
-  /** Load all logs from AsyncStorage. Call once on app start or when screen focuses. */
+  /** Load all logs from AsyncStorage/Backend. Call once on app start or when screen focuses. */
   loadLogs: () => Promise<void>;
 
   /** Create a fresh log for `date` from a workout group. Persists immediately. */
@@ -49,16 +51,71 @@ export const useDailyLogStore = create<DailyLogStore>((set, get) => ({
   isLoaded: false,
 
   loadLogs: async () => {
+    let loadedFromServer = false;
+    const token = store.getState().auth.token;
+
+    // 1. Read local logs baseline first
+    let localLogs: Record<string, DailyWorkoutLog> = {};
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
       if (raw) {
-        set({ logs: JSON.parse(raw), isLoaded: true });
-      } else {
-        set({ isLoaded: true });
+        localLogs = JSON.parse(raw);
       }
     } catch (e) {
-      console.error('[DailyLogStore] loadLogs error', e);
-      set({ isLoaded: true });
+      console.error('[DailyLogStore] loadLogs local read error', e);
+    }
+
+    if (token) {
+      try {
+        const serverLogs = await workoutsService.getDailyLogs(token);
+        if (serverLogs) {
+          const merged = { ...localLogs };
+          let hasNewerLocalData = false;
+
+          for (const key of Object.keys(serverLogs)) {
+            const serverLog = serverLogs[key];
+            const localLog = merged[key];
+
+            if (!localLog) {
+              merged[key] = serverLog;
+            } else {
+              // Compare updatedAt timestamps to keep the latest logs
+              const serverTime = new Date(serverLog.updatedAt || 0).getTime();
+              const localTime = new Date(localLog.updatedAt || 0).getTime();
+
+              if (serverTime >= localTime) {
+                merged[key] = serverLog;
+              } else {
+                hasNewerLocalData = true;
+              }
+            }
+          }
+
+          // Check if local logs have dates/keys that are completely absent on the server
+          const serverKeys = Object.keys(serverLogs);
+          if (Object.keys(localLogs).some(k => !serverKeys.includes(k))) {
+            hasNewerLocalData = true;
+          }
+
+          set({ logs: merged, isLoaded: true });
+          await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+
+          // Sync merged changes back to the server if local had newer/additional data
+          if (hasNewerLocalData) {
+            workoutsService.saveDailyLogs(merged, token).catch(e =>
+              console.warn('[DailyLogStore] loadLogs sync newer local logs to server failed:', e)
+            );
+          }
+
+          loadedFromServer = true;
+        }
+      } catch (err) {
+        console.warn('[DailyLogStore] loadLogs failed to fetch from server, falling back to local storage:', err);
+      }
+    }
+
+    if (!loadedFromServer) {
+      set({ logs: localLogs, isLoaded: true });
     }
   },
 
@@ -82,6 +139,10 @@ export const useDailyLogStore = create<DailyLogStore>((set, get) => ({
     set({ logs: updated });
     try {
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      const token = store.getState().auth.token;
+      if (token) {
+        workoutsService.saveDailyLogs(updated, token).catch(e => console.warn('[DailyLogStore] Sync error on createLog:', e));
+      }
     } catch (e) {
       console.error('[DailyLogStore] createLog persist error', e);
     }
@@ -108,6 +169,10 @@ export const useDailyLogStore = create<DailyLogStore>((set, get) => ({
     set({ logs: updated });
     try {
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      const token = store.getState().auth.token;
+      if (token) {
+        workoutsService.saveDailyLogs(updated, token).catch(e => console.warn('[DailyLogStore] Sync error on updateSet:', e));
+      }
     } catch (e) {
       console.error('[DailyLogStore] updateSet persist error', e);
     }
@@ -135,6 +200,10 @@ export const useDailyLogStore = create<DailyLogStore>((set, get) => ({
     set({ logs: updated });
     try {
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      const token = store.getState().auth.token;
+      if (token) {
+        workoutsService.saveDailyLogs(updated, token).catch(e => console.warn('[DailyLogStore] Sync error on addSet:', e));
+      }
     } catch (e) {
       console.error('[DailyLogStore] addSet persist error', e);
     }
@@ -158,6 +227,10 @@ export const useDailyLogStore = create<DailyLogStore>((set, get) => ({
     set({ logs: updated });
     try {
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      const token = store.getState().auth.token;
+      if (token) {
+        workoutsService.saveDailyLogs(updated, token).catch(e => console.warn('[DailyLogStore] Sync error on removeSet:', e));
+      }
     } catch (e) {
       console.error('[DailyLogStore] removeSet persist error', e);
     }
